@@ -8,7 +8,7 @@ Online: **https://weliton-dev.vercel.app**
 
 | Projeto | O que é | Código |
 | --- | --- | --- |
-| **EspIAn** | Telemetria e alertas deste próprio portfólio: cada visita vira um relatório no Telegram e uma linha no banco, com painel privado e demo pública com dados fictícios. | este repositório |
+| **EspIAn** | Telemetria e alertas deste próprio portfólio: cada visita vira um relatório no Telegram e uma linha no banco, com painel privado, agente de IA (Gemini) para perguntar sobre as visitas e demo pública com dados fictícios. Desenvolvido em parceria com o Claude. | este repositório |
 | **InteraMed** | App mobile-first que ajuda a enfermagem a checar interações entre medicamentos. A IA lê a receita, mas a gravidade vem de regras, da base do OpenFDA e de um dicionário próprio. | [interamed-v-2-0](https://github.com/jwelitonlima/interamed-v-2-0) |
 | **FreteAI** | Agente no n8n que analisa risco de atraso em fretes e avisa o gestor pelo Telegram, com dashboard em React. Projeto acadêmico com dados públicos do Kaggle. | [frete-ai-agent](https://github.com/jwelitonlima/frete-ai-agent) |
 | **Dashboard Insights** | Pipeline em Python e Pandas com dashboard em Streamlit, e um LLM que escreve o relatório executivo. Dados públicos do Kaggle. | [projeto-delivery-data](https://github.com/jwelitonlima/projeto-delivery-data) |
@@ -20,9 +20,11 @@ Online: **https://weliton-dev.vercel.app**
 3. O reconhecimento de aparelhos que voltam usa cookie assinado e características do navegador. O IP é guardado apenas como hash.
 4. O painel privado (`/admin`) usa Supabase Auth, e só o e-mail do administrador enxerga os dados.
 5. Todo dia de manhã, `api/report.ts` roda por cron e envia o resumo do dia anterior.
-6. A demonstração pública, em `/projetos/espian`, roda o mesmo painel com dados 100% fictícios.
+6. O painel tem a aba “Pergunte à IA”: `api/agent.ts` confere o login, e o Gemini (function calling) escolhe entre cinco ferramentas de leitura, cujos números são calculados em código. A IA só explica; nunca escreve no banco.
+7. O resumo diário ganha 2 frases de análise do Gemini; se o texto trouxer um número que não está nos dados, ele é descartado.
+8. A demonstração pública, em `/projetos/espian`, roda o mesmo painel com dados 100% fictícios (as respostas da aba de IA são exemplos calculados, sem IA).
 
-Transparência: este site coleta dados de visita (aparelho, cidade aproximada, páginas e cliques) para o EspIAn.
+Transparência: este site coleta dados de visita (aparelho, cidade aproximada, páginas e cliques) para o EspIAn. O EspIAn foi desenvolvido em parceria com o Claude (Anthropic): a IA escreveu o código a partir do que o autor pediu, e o autor testou em produção. Ao usar o agente, só contagens e nomes de cidade, origem e página são enviados ao Gemini (nada de IP, aparelho ou apelido).
 
 ## Tecnologias
 
@@ -48,7 +50,7 @@ Crie um `.env.local` na raiz (nunca versione esse arquivo). Os valores não est�
 | Onde | Variáveis |
 | --- | --- |
 | Front-end (build) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (chave publishable), `VITE_N8N_WEBHOOK_URL` (opcional, demo do FreteAI) |
-| Servidor (Vercel) | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `ESPIAN_SALT`, `CRON_SECRET`, `ADMIN_URL` |
+| Servidor (Vercel) | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `ESPIAN_SALT`, `CRON_SECRET`, `ADMIN_URL`, `GEMINI_API_KEY` (opcional: ativa o agente e a análise), `GEMINI_MODEL` (opcional) |
 
 As tabelas e as políticas de acesso do EspIAn estão em `supabase/phase2.sql`.
 
