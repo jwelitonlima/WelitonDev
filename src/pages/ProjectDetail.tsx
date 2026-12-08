@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import { catalog as allProjects, ESPIAN_SLUG } from "@/data/espian-project";
 import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { ProjectMockup } from "@/components/ProjectMockup";
+import { DemoModal } from "@/components/DemoModal";
 
 // A demonstração do EspIAn é pesada (painel completo): só é baixada quando a página do projeto abre
 const EspianDemo = lazy(() => import("@/components/espian/EspianDemo"));
@@ -18,6 +19,13 @@ const ProjectDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const project = allProjects.find((p) => p.slug === slug);
+  // Demo embutida (app dentro do portfólio): aberta/fechada e um contador para destravar o slider ao fechar
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [demoCloses, setDemoCloses] = useState(0);
+  const closeDemo = useCallback(() => {
+    setDemoOpen(false);
+    setDemoCloses((n) => n + 1);
+  }, []);
 
   if (!project) {
     return (
@@ -92,7 +100,13 @@ const ProjectDetail = () => {
                   {/* Ao deslizar, a demo abre direto em nova aba (sem janela intermediária) */}
                   <SlideToUnlock
                     key={`slider-${project.slug}-${location.key}`}
+                    resetKey={demoCloses}
                     onComplete={() => {
+                      // App embutido: abre dentro do portfólio
+                      if (project.embedDemo) {
+                        setDemoOpen(true);
+                        return;
+                      }
                       // Demo do próprio site (/dashboard): mantém o vínculo com esta aba, assim a visita continua
                       // sendo UMA só (um relatório único). Site externo: sem vínculo, por segurança.
                       const interno = !!project.demoUrl && project.demoUrl.startsWith("/");
@@ -100,6 +114,27 @@ const ProjectDetail = () => {
                     }}
                   />
                 </div>
+              )}
+
+              {project.disclaimer && (
+                <p
+                  role="note"
+                  className="max-w-md rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm leading-relaxed text-foreground"
+                >
+                  <span className="font-semibold">Aviso: </span>
+                  {project.disclaimer}
+                </p>
+              )}
+
+              {project.embedDemo && project.demoUrl && (
+                <a
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-foreground link-underline"
+                >
+                  Abrir o app em nova aba <ArrowUpRight className="h-4 w-4" />
+                </a>
               )}
 
               {project.repoUrl && (
@@ -241,6 +276,17 @@ const ProjectDetail = () => {
 
       <WavyDivider direction="light-to-dark" />
       <Footer variant="dark" />
+
+      {project.embedDemo && project.demoUrl && (
+        <DemoModal
+          isOpen={demoOpen}
+          onClose={closeDemo}
+          url={project.demoUrl}
+          title={project.title.split(" — ")[0]}
+          variant={project.deviceType === "mobile" ? "phone" : "wide"}
+          disclaimer={project.disclaimer}
+        />
+      )}
     </main>
   );
 };

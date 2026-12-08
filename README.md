@@ -9,7 +9,7 @@ Online: **https://weliton-dev.vercel.app**
 | Projeto | O que é | Código |
 | --- | --- | --- |
 | **EspIAn** | Telemetria e alertas deste próprio portfólio: cada visita vira um relatório no Telegram e uma linha no banco, com painel privado, agente de IA (Gemini) para perguntar sobre as visitas e demo pública com dados fictícios. Desenvolvido em parceria com o Claude. | este repositório |
-| **InteraMed** | App mobile-first que ajuda a enfermagem a checar interações entre medicamentos. A IA lê a receita, mas a gravidade vem de regras, da base do OpenFDA e de um dicionário próprio. | [interamed-v-2-0](https://github.com/jwelitonlima/interamed-v-2-0) |
+| **InteraMed** | Protótipo acadêmico (MVP em validação, sem validação clínica), mobile-first, para apoiar a enfermagem na checagem de interações entre medicamentos. A IA só lê a receita; a gravidade vem de regras e de uma base local curada a partir de bulas e literatura; quando o par não está na base local, o app estima a gravidade a partir de palavras-chave da bula do OpenFDA (estimativa, não classificação oficial). Não substitui a avaliação profissional. | [interamed-v-2-0](https://github.com/jwelitonlima/interamed-v-2-0) |
 | **FreteAI** | Agente no n8n que analisa risco de atraso em fretes e avisa o gestor pelo Telegram, com dashboard em React. Projeto acadêmico com dados públicos do Kaggle. | [frete-ai-agent](https://github.com/jwelitonlima/frete-ai-agent) |
 | **Dashboard Insights** | Pipeline em Python e Pandas com dashboard em Streamlit, e um LLM que escreve o relatório executivo. Dados públicos do Kaggle. | [projeto-delivery-data](https://github.com/jwelitonlima/projeto-delivery-data) |
 
@@ -57,7 +57,7 @@ As tabelas e as políticas de acesso do EspIAn estão em `supabase/phase2.sql`.
 ## Estrutura
 
 ```text
-api/                       funções serverless (collect.ts, report.ts)
+api/                       funções serverless (collect.ts, report.ts, agent.ts)
 src/pages/                 páginas (Home, Projetos, Sobre, Contato, Admin, FreteAI)
 src/components/espian/     painel do EspIAn (usado no /admin e na demo)
 src/data/                  textos e catálogo dos projetos

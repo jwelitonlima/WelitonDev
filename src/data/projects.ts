@@ -24,7 +24,11 @@ export interface Project {
   solution: string;
   technologies: string[];
   result?: string;
+  /** Aviso exibido perto do botão de demo (ex.: limites clínicos e de privacidade). */
+  disclaimer?: string;
   demoUrl?: string;
+  /** true: a demo abre dentro do portfólio (iframe), em vez de uma nova aba. */
+  embedDemo?: boolean;
   repoUrl?: string;
   gallery?: string[];
   videoUrl?: string;
@@ -53,19 +57,21 @@ export const allProjects: Project[] = [
   },
   {
     slug: "interamed",
-    title: "InteraMed — Assistente Clínico de Interações Medicamentosas",
+    title: "InteraMed — Protótipo de Apoio à Checagem de Interações Medicamentosas",
     client: "Co-criação com João Victor Pinheiro Acadêmico de Enfermagem - UFPI",
     location: "Picos, Piauí",
     services: "IA & Full-Stack",
     year: "2026",
-    category: "development",
+    category: "ai",
     image: projectInteraMed, // <-- Usa o mockup1 como capa
-    description: "App mobile-first que ajuda a enfermagem a checar interações entre medicamentos em prescrições grandes. A IA lê a receita, mas quem decide a gravidade de cada interação são regras clínicas e a base do OpenFDA, não o modelo. Também sugere horários de administração (aprazamento) que evitam a troca de plantão.",
-    challenge: "No SUS, a enfermagem lida com prescrições de até 29 medicamentos por paciente, e a checagem manual é lenta e sujeita a erro. A dor veio de uma conversa com o João Victor, acadêmico de enfermagem da UFPI em Picos, que unia a vivência clínica dele com a minha experiência em tecnologia e no setor de saúde laboratorial.",
-    solution: "Desenvolvi um MVP em React e TanStack Start. O Llama 4 Scout (Groq) faz o OCR da receita, mas, por ser saúde, não deixei o modelo decidir a gravidade: isso vem de regras, da base do OpenFDA e de um dicionário próprio de medicamentos e sinônimos. Aprendi o motivo na prática: o modelo traduzia 'Dipirona' para 'Dipyrone' e devolvia 'Amiodarona' quando minha base só tinha 'Cloridrato de Amiodarona', e o sistema descartava o dado sem avisar o enfermeiro. Resolvi proibindo traduções no prompt e trocando a busca exata por fuzzy matching com dicionário de sinônimos.",
-    technologies: ["React", "TanStack Start", "Tailwind CSS", "Groq", "Llama 4 Scout", "Fuzzy matching", "OpenFDA", "Dicionário próprio"],
-    result: "MVP funcional, com a base do OpenFDA, um dicionário próprio e um motor de regras clínicas, feito a partir da dor real relatada por um acadêmico de enfermagem.",
-    demoUrl: "https://interamed-five.vercel.app/",
+    description: "Protótipo acadêmico, mobile-first, para apoiar a enfermagem na checagem de interações entre medicamentos em prescrições com muitos itens. A IA só lê a receita; a gravidade de cada interação vem de uma base local curada a partir de bulas e literatura, não do modelo; quando o par não está na base local, o app estima a gravidade a partir de palavras-chave da bula do OpenFDA (estimativa, não classificação oficial). O app também sugere horários de administração (aprazamento) considerando os horários de passagem de plantão. É um MVP em validação, ainda sem validação clínica.",
+    challenge: "No SUS, a enfermagem lida com prescrições com muitos medicamentos por paciente, e a checagem manual é lenta e sujeita a erro. A dor veio de uma conversa com o João Victor, acadêmico de enfermagem da UFPI em Picos, que unia a vivência clínica dele com a minha experiência em tecnologia e no setor de saúde laboratorial.",
+    solution: "Desenvolvi um MVP em React e TanStack Start. O Llama 4 Scout (Groq) faz o OCR da receita, mas, por ser saúde, não deixei o modelo decidir a gravidade: ela vem de regras e de uma base local curada a partir de bulas e literatura, com um dicionário próprio de medicamentos e sinônimos. Quando o par não está na base local, o app estima a gravidade a partir de palavras-chave da bula do OpenFDA (estimativa, não classificação oficial). Aprendi o motivo na prática: o modelo traduzia 'Dipirona' para 'Dipyrone' e devolvia 'Amiodarona' quando minha base só tinha 'Cloridrato de Amiodarona', e o sistema descartava o dado sem avisar o enfermeiro. Resolvi proibindo traduções no prompt e trocando a busca exata por fuzzy matching com dicionário de sinônimos.",
+    technologies: ["React", "TanStack Start", "Tailwind CSS", "Groq", "Llama 4 Scout", "Fuzzy matching", "Base local curada", "Dicionário próprio", "OpenFDA (estimativa)"],
+    result: "Protótipo acadêmico (MVP em validação), com base local curada de interações, dicionário próprio e motor de regras, feito a partir da dor real relatada por um acadêmico de enfermagem. Ainda não passou por validação clínica.",
+    disclaimer: "Protótipo acadêmico, sem validação clínica. Não substitui a avaliação de enfermeiro, farmacêutico ou médico. Use apenas receitas fictícias: as imagens enviadas são processadas por IA de terceiros (Groq).",
+    demoUrl: "/projetos/interamed/app",
+    embedDemo: true,
     repoUrl: "https://github.com/jwelitonlima/interamed-v-2-0",
     gallery: [mockup1, mockup2, mockup3, mockup4],
     videoUrl: interamedVideo,
