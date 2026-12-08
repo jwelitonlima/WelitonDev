@@ -66,7 +66,7 @@ const AboutPage = () => {
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                 Hoje uso React e TypeScript nas interfaces, Python para dados, e n8n com LLMs para montar agentes. Gosto de projetos que funcionam de ponta a ponta, do dado até o alerta ou o dashboard.</p>
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                Na saúde, aprendi na prática a não confiar cegamente no modelo: no InteraMed a IA lê a receita, mas a gravidade da interação é decidida por regras e pela base do OpenFDA. Estudo Tecnologia em Inteligência Artificial e sigo construindo, e o EspIAn, o monitor que roda neste próprio portfólio, é o mais recente.</p>
+                Na saúde, aprendi na prática a não confiar cegamente no modelo: no InteraMed, um protótipo acadêmico, a IA só lê a receita; a gravidade da interação vem de regras e de uma base local curada a partir de bulas e literatura; quando o par não está na base local, o app estima a gravidade a partir de palavras-chave da bula do OpenFDA (estimativa, não classificação oficial). Estudo Tecnologia em Inteligência Artificial e sigo construindo, e o EspIAn, o monitor que roda neste próprio portfólio, é o mais recente.</p>
               <p className="text-sm sm:text-base text-foreground font-medium leading-relaxed">
                 Prefiro mostrar funcionando: cada projeto aqui tem demonstração, e eu conto o que deu errado e o que mudei.</p>
             </motion.div>

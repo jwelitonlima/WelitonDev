@@ -1,0 +1,18 @@
+/* Utilitários usados pelas telas do InteraMed (vindos do app original) */
+.safe-area-top {
+  padding-top: max(env(safe-area-inset-top), 1rem);
+}
+.safe-area-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 1rem);
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+/* Impede o zoom automático do iOS ao tocar no campo de busca */
+.interamed-app input {
+  font-size: 16px;
+}

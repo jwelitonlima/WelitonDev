@@ -14,11 +14,13 @@ const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 const FreightDashboard = lazy(() => import("./pages/FreightDashboard"));
 const FreightTracking = lazy(() => import("./pages/FreightTracking"));
 const FreightDetailPage = lazy(() => import("./pages/FreightDetailPage"));
 const FreightSettings = lazy(() => import("./pages/FreightSettings"));
 const Admin = lazy(() => import("./pages/Admin")); // EspIAn 🕵️ — painel
+const InteraMedApp = lazy(() => import("./features/interamed/pages/InteraMedApp")); // app do InteraMed
 
 const queryClient = new QueryClient();
 const freightRoutes = ["/dashboard", "/rastreamento", "/configuracoes"];
@@ -33,7 +35,8 @@ const AppContent = () => {
   const location = useLocation();
   const isFreightApp = freightRoutes.some((r) => location.pathname.startsWith(r)) || location.pathname.startsWith("/frete/");
   const isAdmin = location.pathname.startsWith("/admin");
-  const hideChrome = isFreightApp || isAdmin;
+  const isInteraMedApp = location.pathname.startsWith("/projetos/interamed/app");
+  const hideChrome = isFreightApp || isAdmin || isInteraMedApp;
 
   return (
     <PageTransitionProvider>
@@ -48,8 +51,11 @@ const AppContent = () => {
           {/* Rotas traduzidas */}
           <Route path="/projetos" element={<Work />} />
           <Route path="/projetos/:slug" element={<ProjectDetail />} />
+          {/* App do InteraMed dentro do portfólio (a página do projeto abre isto num quadro de celular) */}
+          <Route path="/projetos/interamed/app/*" element={<InteraMedApp />} />
           <Route path="/sobre" element={<About />} />
           <Route path="/contato" element={<Contact />} />
+          <Route path="/privacidade" element={<Privacy />} />
 
           {/* Rotas antigas mantidas por compatibilidade */}
           <Route path="/work" element={<Work />} />
