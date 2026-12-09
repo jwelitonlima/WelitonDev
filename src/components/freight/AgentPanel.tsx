@@ -23,7 +23,7 @@ const AgentPanel = ({ freights = mockFreights }: AgentPanelProps) => {
       if (response.logs && response.logs.length > 0) {
         setLogs(response.logs);
         toast.success("Análise concluída", {
-          description: "O Agente IA processou os dados e enviou os alertas.",
+          description: "O agente analisou os fretes e gerou o diagnóstico de cada um.",
           className: "bg-background border-border text-foreground",
         });
       } else {
@@ -33,8 +33,12 @@ const AgentPanel = ({ freights = mockFreights }: AgentPanelProps) => {
         });
       }
     } catch (error) {
-      toast.error("O agente está offline no momento", {
-        description: "O fluxo do n8n roda em um período de teste gratuito e pode estar desativado. O vídeo e o código do projeto mostram ele funcionando.",
+      // Mensagens do servidor (ex.: limite de análises por minuto) já vêm prontas para o usuário
+      const mensagem = error instanceof Error ? error.message : "";
+      toast.error("O agente não conseguiu analisar agora", {
+        description: mensagem && !mensagem.startsWith("Erro na API")
+          ? mensagem
+          : "Tente de novo em instantes. O vídeo e o código do projeto mostram o fluxo completo funcionando.",
         className: "bg-background border-destructive text-foreground",
       });
     } finally {
@@ -99,7 +103,7 @@ const AgentPanel = ({ freights = mockFreights }: AgentPanelProps) => {
               </div>
               <p className="text-sm text-foreground font-medium">Sistema em espera</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-[280px]">
-                Clique em executar para que o agente analise os fretes e dispare alertas proativos via Telegram.
+                Clique em executar para que o agente analise os fretes e mostre aqui o diagnóstico e a ação sugerida para cada um.
               </p>
             </motion.div>
           ) : (
