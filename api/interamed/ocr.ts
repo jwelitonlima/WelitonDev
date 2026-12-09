@@ -1,11 +1,14 @@
 // api/interamed/ocr.ts — lê a foto da receita com um modelo de visão da Groq e devolve os nomes encontrados.
-// Segurança: valida tamanho e tipo da imagem, limite de 10 leituras/min por IP, nada da receita vai para os logs.
+// Segurança: valida tamanho e tipo da imagem, nada da receita vai para os logs.
+// Limites (contados no Supabase, valem para todas as instâncias): 10/min e 40/dia por IP, 300/dia no total.
+// O teto diário total protege a cota da chave da Groq mesmo se alguém trocar de IP.
 // Variáveis na Vercel: GROQ_API_KEY; opcional GROQ_OCR_MODEL (padrão abaixo).
 // O Llama 4 Scout saiu da Groq (a API responde 404); o Qwen 3.8 aceita imagem.
 const MODELO_OCR = process.env.GROQ_OCR_MODEL || "qwen/qwen3.8-27b";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 import { criarLimite, erro, ipDe, prepararResposta } from "./_util.js";
+import { hashDoIp, hojeBR, passouDoLimite } from "../_limite.js";
 
 export const config = { maxDuration: 30 };
 
@@ -37,6 +40,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return erro(res, 400, "Imagem inválida ou grande demais.");
+
+  // Limites no banco só depois de validar a imagem, para pedido inválido não gastar a cota do visitante.
+  const ip = hashDoIp(ipDe(req));
+  const hoje = hojeBR();
+  if (await passouDoLimite(`ocr:min:${ip}`, 10, 60)) {
+    return erro(res, 429, "Muitas leituras em pouco tempo. Aguarde um minuto e tente de novo.");
+  }
+  if (await passouDoLimite(`ocr:dia:${hoje}:${ip}`, 40, 86_400)) {
+    return erro(res, 429, "Você atingiu o limite de leituras de hoje. Digite os medicamentos ou volte amanhã.");
+  }
+  if (await passouDoLimite(`ocr:total:${hoje}`, 300, 86_400)) {
+    return erro(res, 503, "A leitura por foto atingiu o limite do dia. Digite os medicamentos manualmente.");
+  }
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return erro(res, 503, "A leitura de receitas está indisponível no momento.");
