@@ -4,13 +4,46 @@ import { Send, Instagram, Mail, MessageCircle, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 
+/* ───────── Tratamento dos dados do formulário ───────── */
+// Tudo passa por aqui ANTES da validação e do envio:
+//   1) normaliza o Unicode (letras "disfarçadas" viram as comuns)
+//   2) remove caracteres de controle e invisíveis (usados para esconder texto)
+//   3) remove tags HTML (o texto vai para um e-mail; não deixamos HTML entrar)
+//   4) junta espaços repetidos e corta as pontas
+const INVISIVEIS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
+const TAGS_HTML = /<\/?[a-z][^>]*>/gi;
+
+function limparTexto(valor: string, multilinha = false): string {
+  let t = valor.normalize("NFKC").replace(INVISIVEIS, "").replace(TAGS_HTML, "");
+  t = multilinha
+    ? t.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n") // mantém parágrafos, no máximo 1 linha em branco
+    : t.replace(/\s+/g, " ");
+  return t.trim();
+}
+
+const temLink = (t: string) => /(https?:\/\/|www\.)/i.test(t);
+const contarLinks = (t: string) => (t.match(/(https?:\/\/|www\.)/gi) ?? []).length;
+
 const contactSchema = z.object({
-  name: z.string().trim().min(1, "Nome é obrigatório").max(100),
-  email: z.string().trim().email("Email inválido").max(255),
-  organization: z.string().trim().max(100).optional(),
-  services: z.string().trim().max(200).optional(),
-  message: z.string().trim().min(1, "Mensagem é obrigatória").max(2000),
+  name: z.string().min(2, "Nome muito curto").max(100, "Nome muito longo")
+    .refine((t) => !temLink(t), "O nome não pode ter links"),
+  email: z.string().email("Email inválido").max(255),
+  organization: z.string().max(100).refine((t) => !temLink(t), "Use só o nome da empresa, sem links").optional(),
+  services: z.string().max(200).optional(),
+  message: z.string().min(10, "Escreva pelo menos 10 caracteres").max(2000, "Mensagem muito longa (máx. 2000)")
+    .refine((t) => contarLinks(t) <= 2, "Use no máximo 2 links na mensagem"),
 });
+
+/** Limpa cada campo; o e-mail também vai para minúsculas. */
+function tratarFormulario(f: { name: string; email: string; organization: string; services: string; message: string }) {
+  return {
+    name: limparTexto(f.name),
+    email: limparTexto(f.email).toLowerCase().replace(/\s/g, ""),
+    organization: limparTexto(f.organization),
+    services: limparTexto(f.services),
+    message: limparTexto(f.message, true),
+  };
+}
 
 // Anti-spam gratuito: campo invisível (honeypot) + tempo mínimo de preenchimento.
 // Robôs preenchem todos os campos e enviam em menos de 1 segundo; pessoas não.
@@ -32,8 +65,8 @@ const ContactPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // 1. Valida os campos
-    const result = contactSchema.safeParse(form);
+    // 1. Trata e valida os campos (o que vai para o e-mail é sempre a versão tratada)
+    const result = contactSchema.safeParse(tratarFormulario(form));
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.errors.forEach((err) => {
@@ -44,6 +77,7 @@ const ContactPage = () => {
     }
 
     setErrors({});
+    const dados = result.data;
 
     // Robô detectado: finge sucesso e não envia nada (assim ele não tenta de outro jeito)
     if (armadilha.current?.checked || Date.now() - abertoEm.current < TEMPO_MINIMO_MS) {
@@ -63,12 +97,12 @@ const ContactPage = () => {
         },
         body: JSON.stringify({
           access_key: "587cf765-8058-4861-9712-490a9722b910", // chave pública do Web3Forms (feita para ficar no front-end)
-          name: form.name,
-          email: form.email,
-          organization: form.organization || "Não informado",
-          services: form.services || "Não informado",
-          message: form.message,
-          subject: `Novo contato do Portfólio - ${form.name}`,
+          name: dados.name,
+          email: dados.email,
+          organization: dados.organization || "Não informado",
+          services: dados.services || "Não informado",
+          message: dados.message,
+          subject: `Novo contato do Portfólio - ${dados.name}`,
           botcheck: false, // o Web3Forms também descarta envios com botcheck marcado
         }),
       });
