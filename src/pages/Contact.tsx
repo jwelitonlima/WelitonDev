@@ -110,6 +110,8 @@ const ContactPage = () => {
       const data = await response.json();
 
       if (data.success) {
+        // Avisa o EspIAn que o envio foi confirmado (a tentativa sozinha não conta como envio)
+        window.dispatchEvent(new CustomEvent("espian:formulario-enviado", { detail: "de contato" }));
         toast.success("Mensagem enviada com sucesso! Entrarei em contato em breve.");
         setForm({ name: "", email: "", organization: "", services: "", message: "" });
       } else {
