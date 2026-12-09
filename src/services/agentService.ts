@@ -1,6 +1,6 @@
 import { FreightItem } from "@/data/freightData";
 
-// Interface que define o que o n8n vai nos devolver
+// Formato que o agente devolve (o mesmo que o antigo fluxo do n8n usava)
 export interface AgentActionLog {
   id: string;
   timestamp: string;
@@ -16,8 +16,9 @@ export interface AgentResponse {
   logs: AgentActionLog[];
 }
 
-// Usa a variável de ambiente da Vercel, ou a URL de produção do seu n8n como fallback
-const N8N_WEBHOOK_URL = import.meta.env.VITE_N8N_WEBHOOK_URL || "https://welitondev.app.n8n.cloud/webhook/analisar-fretes";
+// O agente roda numa função do próprio portfólio (api/frete/analisar.ts).
+// A chave da Groq fica só no servidor; o navegador nunca vê endereço de webhook nem chave.
+const AGENT_ENDPOINT = "/api/frete/analisar";
 
 export const analyzeFreightsWithAgent = async (freights: FreightItem[]): Promise<AgentResponse> => {
   const freightsToAnalyze = freights.filter(
@@ -32,29 +33,30 @@ export const analyzeFreightsWithAgent = async (freights: FreightItem[]): Promise
     };
   }
 
-  try {
-    console.log("Enviando dados para o n8n:", N8N_WEBHOOK_URL);
-    
-    const response = await fetch(N8N_WEBHOOK_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        timestamp: new Date().toISOString(),
-        freights: freightsToAnalyze,
-      }),
-    });
+  // Envia só os campos que o agente usa (nada de coordenadas ou histórico completo)
+  const payload = freightsToAnalyze.slice(0, 30).map((f) => ({
+    code: f.code,
+    origin: f.origin,
+    destination: f.destination,
+    client: f.client,
+    status: f.status,
+    eta: f.eta,
+    carrier: f.carrier,
+    progress: f.progress,
+    incidents: f.incidents.map((i) => ({ type: i.type, description: i.description, resolved: i.resolved })),
+  }));
 
-    if (!response.ok) {
-      throw new Error(`Erro na API: ${response.status} - ${response.statusText}`);
-    }
+  const response = await fetch(AGENT_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ freights: payload }),
+  });
 
-    const data = await response.json();
-    console.log("Resposta do n8n:", data);
-    return data as AgentResponse;
-  } catch (error) {
-    console.error("Erro ao chamar o Agente IA:", error);
-    throw error;
+  const data = (await response.json().catch(() => null)) as AgentResponse | null;
+
+  if (!response.ok || !data) {
+    throw new Error(data?.message || `Erro na API: ${response.status}`);
   }
+
+  return data;
 };

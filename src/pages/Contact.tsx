@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Send, Instagram, Mail, MessageCircle, Loader2 } from "lucide-react";
 import { z } from "zod";
@@ -12,7 +12,13 @@ const contactSchema = z.object({
   message: z.string().trim().min(1, "Mensagem é obrigatória").max(2000),
 });
 
+// Anti-spam gratuito: campo invisível (honeypot) + tempo mínimo de preenchimento.
+// Robôs preenchem todos os campos e enviam em menos de 1 segundo; pessoas não.
+const TEMPO_MINIMO_MS = 3000;
+
 const ContactPage = () => {
+  const abertoEm = useRef(Date.now());
+  const armadilha = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -38,6 +44,13 @@ const ContactPage = () => {
     }
 
     setErrors({});
+
+    // Robô detectado: finge sucesso e não envia nada (assim ele não tenta de outro jeito)
+    if (armadilha.current?.checked || Date.now() - abertoEm.current < TEMPO_MINIMO_MS) {
+      toast.success("Mensagem enviada com sucesso! Entrarei em contato em breve.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -49,13 +62,14 @@ const ContactPage = () => {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: "587cf765-8058-4861-9712-490a9722b910", // Sua chave inserida aqui
+          access_key: "587cf765-8058-4861-9712-490a9722b910", // chave pública do Web3Forms (feita para ficar no front-end)
           name: form.name,
           email: form.email,
           organization: form.organization || "Não informado",
           services: form.services || "Não informado",
           message: form.message,
           subject: `Novo contato do Portfólio - ${form.name}`,
+          botcheck: false, // o Web3Forms também descarta envios com botcheck marcado
         }),
       });
 
@@ -97,6 +111,16 @@ const ContactPage = () => {
             </motion.h1>
 
             <form onSubmit={handleSubmit} className="space-y-8 sm:space-y-12">
+              {/* Honeypot: invisível para pessoas e leitores de tela; robôs marcam */}
+              <input
+                ref={armadilha}
+                type="checkbox"
+                name="botcheck"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
               {fields.map((field, i) => (
                 <motion.div
                   key={field.key}
