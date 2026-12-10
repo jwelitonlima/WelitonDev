@@ -8,6 +8,7 @@ import heroPortrait3 from "@/assets/optimized/hero-memoji-3.webp";
 import heroPortrait4 from "@/assets/optimized/hero-memoji-4.webp";
 import WavyDivider from "@/components/WavyDivider";
 import Footer from "@/components/Footer";
+import { inCategory } from "@/data/projects";
 import { catalog, ESPIAN_SLUG } from "@/data/espian-project";
 import { ProjectMockup } from "@/components/ProjectMockup";
 import { EspianCardPreview } from "@/components/espian/EspianCardPreview";
@@ -26,10 +27,10 @@ const Home = () => {
   const [view, setView] = useState<ViewMode>("grid");
 
   // `catalog` = EspIAn + seus projetos (src/data/espian-project.ts)
-  const filtered = filter === "all" ? catalog : catalog.filter((p) => p.category === filter);
-  const devCount = catalog.filter((p) => p.category === "development").length;
-  const dataCount = catalog.filter((p) => p.category === "data").length;
-  const aiCount = catalog.filter((p) => p.category === "ai").length;
+  const filtered = filter === "all" ? catalog : catalog.filter((p) => inCategory(p, filter));
+  const devCount = catalog.filter((p) => inCategory(p, "development")).length;
+  const dataCount = catalog.filter((p) => inCategory(p, "data")).length;
+  const aiCount = catalog.filter((p) => inCategory(p, "ai")).length;
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -177,7 +178,7 @@ const Home = () => {
 
           {/* Filtros */}
           <div className="flex flex-wrap gap-2 mb-10">
-            {([["all", "Todos"], ["development", `Dev (${devCount})`], ["data", `Data (${dataCount})`], ["ai", `AI (${aiCount})`]] as const).map(
+            {([["all", "Todos"], ["development", `Dev (${devCount})`], ["data", `Dados (${dataCount})`], ["ai", `AI (${aiCount})`]] as const).map(
               ([key, label]) => (
                 <button
                   key={key}
