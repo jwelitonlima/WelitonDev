@@ -18,6 +18,8 @@ export interface Project {
   services: string;
   year: string;
   category: "development" | "design" | "data" | "ai";
+  /** Categorias adicionais: o projeto também aparece nesses filtros (ex.: Dados & IA). */
+  extraCategories?: Project["category"][];
   image: string;
   description: string;
   challenge: string;
@@ -34,6 +36,10 @@ export interface Project {
   videoUrl?: string;
   deviceType?: "mobile" | "desktop";
 }
+
+/** true se o projeto pertence à categoria (principal ou adicional). */
+export const inCategory = (p: Project, c: Project["category"]) =>
+  p.category === c || (p.extraCategories?.includes(c) ?? false);
 
 export const allProjects: Project[] = [
   {
@@ -85,6 +91,7 @@ export const allProjects: Project[] = [
     services: "Dados & IA",
     year: "2026",
     category: "data",
+    extraCategories: ["ai"],
     image: projectDelivery,
     description: "Dashboard que tenta responder 'Por que as entregas atrasam?'. Analisa 50.000 registros públicos de delivery (dataset do Kaggle), levanta hipóteses sobre trânsito, clima e tempo de preparo, e usa um LLM para sugerir ações de melhoria.",
     challenge: "Achar a causa raiz dos atrasos em milhares de pedidos olhando planilha é lento e subjetivo. A ideia foi automatizar a análise e deixar a conclusão em linguagem que um gestor consegue ler.",

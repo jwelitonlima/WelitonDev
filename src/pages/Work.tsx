@@ -5,7 +5,7 @@ import { ViewToggle, ProjectList } from "@/components/ProjectViews";
 import TransitionLink from "@/components/TransitionLink";
 import WavyDivider from "@/components/WavyDivider";
 import Footer from "@/components/Footer";
-import type { Project } from "@/data/projects";
+import { inCategory, type Project } from "@/data/projects";
 import { catalog, ESPIAN_SLUG } from "@/data/espian-project";
 import { EspianCardPreview } from "@/components/espian/EspianCardPreview";
 
@@ -62,10 +62,10 @@ const WorkPage = () => {
   const [filter, setFilter] = useState<Filter>("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const filtered = filter === "all" ? catalog : catalog.filter((p) => p.category === filter);
-  const devCount = catalog.filter((p) => p.category === "development").length;
-  const dataCount = catalog.filter((p) => p.category === "data").length;
-  const aiCount = catalog.filter((p) => p.category === "ai").length;
+  const filtered = filter === "all" ? catalog : catalog.filter((p) => inCategory(p, filter));
+  const devCount = catalog.filter((p) => inCategory(p, "development")).length;
+  const dataCount = catalog.filter((p) => inCategory(p, "data")).length;
+  const aiCount = catalog.filter((p) => inCategory(p, "ai")).length;
 
   return (
     <main>
@@ -83,7 +83,7 @@ const WorkPage = () => {
           {/* Filters & View Toggle */}
           <div className="flex items-center justify-between gap-4 mb-8 sm:mb-10">
             <div className="flex gap-3 sm:gap-6 overflow-x-auto pb-1 -mb-1 scrollbar-none flex-1">
-              {([["all", `Todos`], ["development", `Dev (${devCount})`], ["data", `Data (${dataCount})`], ["ai", `AI (${aiCount})`]] as const).map(
+              {([["all", `Todos`], ["development", `Dev (${devCount})`], ["data", `Dados (${dataCount})`], ["ai", `AI (${aiCount})`]] as const).map(
                 ([key, label]) => (
                   <button
                     key={key}
