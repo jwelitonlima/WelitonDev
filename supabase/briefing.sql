@@ -30,15 +30,11 @@ create policy "admin_delete_briefings" on public.briefings for delete to authent
 
 -- ───────── Arquivos (logomarca e anexos) ─────────
 -- Bucket privado, até 10 MB por arquivo. O cliente envia por URL assinada gerada pela API.
+-- Sem lista de tipos no bucket: navegadores mandam .ai/.psd/.zip com tipos variados (ou vazio).
+-- A API já aceita só extensões conhecidas (EXT_OK em api/briefing.ts).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('briefings', 'briefings', false, 10485760, array[
-  'image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/gif',
-  'application/pdf', 'application/zip', 'application/x-zip-compressed',
-  'application/postscript', 'application/illustrator', 'image/vnd.adobe.photoshop',
-  'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'text/plain'
-])
-on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+values ('briefings', 'briefings', false, 10485760, null)
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = null;
 
 drop policy if exists "admin_read_briefing_files" on storage.objects;
 create policy "admin_read_briefing_files" on storage.objects for select to authenticated
