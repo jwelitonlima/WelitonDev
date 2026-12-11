@@ -20,6 +20,8 @@ const FreightTracking = lazy(() => import("./pages/FreightTracking"));
 const FreightDetailPage = lazy(() => import("./pages/FreightDetailPage"));
 const FreightSettings = lazy(() => import("./pages/FreightSettings"));
 const Admin = lazy(() => import("./pages/Admin")); // EspIAn 🕵️ — painel
+const Briefing = lazy(() => import("./pages/Briefing")); // briefing de clientes (link enviado pelo Weliton)
+const AdminBriefing = lazy(() => import("./pages/AdminBriefing")); // respostas do briefing (login)
 const InteraMedApp = lazy(() => import("./features/interamed/pages/InteraMedApp")); // app do InteraMed
 
 const queryClient = new QueryClient();
@@ -36,7 +38,8 @@ const AppContent = () => {
   const isFreightApp = freightRoutes.some((r) => location.pathname.startsWith(r)) || location.pathname.startsWith("/frete/");
   const isAdmin = location.pathname.startsWith("/admin");
   const isInteraMedApp = location.pathname.startsWith("/projetos/interamed/app");
-  const hideChrome = isFreightApp || isAdmin || isInteraMedApp;
+  const isBriefing = location.pathname.startsWith("/briefing");
+  const hideChrome = isFreightApp || isAdmin || isInteraMedApp || isBriefing;
 
   return (
     <PageTransitionProvider>
@@ -71,6 +74,10 @@ const AppContent = () => {
 
           {/* Painel do EspIAn (login obrigatório; fora do menu e do rastreamento) */}
           <Route path="/admin" element={<Admin />} />
+
+          {/* Briefing de clientes: fora do menu e dos buscadores; respostas em /admin-briefing (login) */}
+          <Route path="/briefing" element={<Briefing />} />
+          <Route path="/admin-briefing" element={<AdminBriefing />} />
 
           <Route path="*" element={<NotFound />} />
         </Routes>
