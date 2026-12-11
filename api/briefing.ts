@@ -25,6 +25,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_ARQUIVOS = 6; // 1 logomarca + 5 outros
+const CAMPOS_OUTRO = ["tipos", "estilos", "identidade", "textos", "imagens", "prazo", "orcamento"] as const;
 const EXT_OK = /\.(png|jpe?g|webp|svg|gif|pdf|zip|ai|eps|psd|docx?|txt)$/i;
 
 function hostPermitido(host: string): boolean {
@@ -48,15 +49,18 @@ function limparDados(d: any) {
   return {
     nome: txt(d?.nome, 120), email: txt(d?.email, 160), whatsapp: txt(d?.whatsapp, 40), empresa: txt(d?.empresa, 160),
     siteAtual: txt(d?.siteAtual, 300),
-    tipos: lista(d?.tipos), tipoOutro: txt(d?.tipoOutro, 160), objetivo: txt(d?.objetivo),
+    tipos: lista(d?.tipos), objetivo: txt(d?.objetivo),
     publico: txt(d?.publico), problema: txt(d?.problema), concorrentes: txt(d?.concorrentes, 1000),
     referencias: refs.map((r: any) => ({ url: txt(r?.url, 300), gostou: txt(r?.gostou, 1000) })),
     naoGosta: txt(d?.naoGosta),
     identidade: txt(d?.identidade, 60), cores: txt(d?.cores, 500), coresEvitar: txt(d?.coresEvitar, 500), estilos: lista(d?.estilos),
     essenciais: txt(d?.essenciais), desejaveis: txt(d?.desejaveis),
     textos: txt(d?.textos, 60), imagens: txt(d?.imagens, 60),
-    prazo: txt(d?.prazo, 60), prazoData: txt(d?.prazoData, 60), orcamento: txt(d?.orcamento, 60), aprovador: txt(d?.aprovador, 300),
+    prazo: txt(d?.prazo, 60), orcamento: txt(d?.orcamento, 60), aprovador: txt(d?.aprovador, 300),
     observacoes: txt(d?.observacoes, 3000),
+    outros: Object.fromEntries(
+      CAMPOS_OUTRO.map((k) => [k, txt(d?.outros?.[k], 300)]).filter(([, v]) => v),
+    ),
   };
 }
 

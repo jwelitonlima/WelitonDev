@@ -11,13 +11,13 @@ export const TIPOS_SERVICO = [
   "Outro",
 ] as const;
 
-export const ESTILOS = ["Moderno", "Minimalista", "Sofisticado", "Tecnológico", "Corporativo", "Divertido", "Acolhedor", "Ousado"] as const;
+export const ESTILOS = ["Moderno", "Minimalista", "Sofisticado", "Tecnológico", "Corporativo", "Divertido", "Acolhedor", "Ousado", "Outro"] as const;
 
-export const IDENTIDADE = ["Sim, completa", "Só a logomarca", "Ainda não tenho"] as const;
+export const IDENTIDADE = ["Sim, completa", "Só a logomarca", "Ainda não tenho", "Outro"] as const;
 
-export const CONTEUDO = ["Já tenho", "Tenho uma parte", "Preciso que seja criado"] as const;
+export const CONTEUDO = ["Já tenho", "Tenho uma parte", "Preciso que seja criado", "Outro"] as const;
 
-export const PRAZOS = ["Sem pressa", "Até 1 mês", "1 a 2 meses", "2 a 3 meses", "Tenho uma data específica"] as const;
+export const PRAZOS = ["Sem pressa", "Até 1 mês", "1 a 2 meses", "2 a 3 meses", "Outro"] as const;
 
 export const ORCAMENTOS = [
   "Até R$ 1.500",
@@ -26,7 +26,11 @@ export const ORCAMENTOS = [
   "R$ 6.000 a R$ 12.000",
   "Acima de R$ 12.000",
   "Ainda não sei",
+  "Outro",
 ] as const;
+
+/** Listas que têm a opção "Outro" com campo livre. */
+export type CampoOutro = "tipos" | "estilos" | "identidade" | "textos" | "imagens" | "prazo" | "orcamento";
 
 export type Referencia = { url: string; gostou: string };
 
@@ -37,7 +41,6 @@ export type BriefingDados = {
   empresa: string;
   siteAtual: string;
   tipos: string[];
-  tipoOutro: string;
   objetivo: string;
   publico: string;
   problema: string;
@@ -53,25 +56,34 @@ export type BriefingDados = {
   textos: string;
   imagens: string;
   prazo: string;
-  prazoData: string;
   orcamento: string;
   aprovador: string;
   observacoes: string;
+  outros: Partial<Record<CampoOutro, string>>; // texto escrito quando o cliente marca "Outro"
 };
 
 export type BriefingArquivo = { path: string; nome: string; tipo: string; tamanho: number; logo: boolean };
 
 export const BRIEFING_VAZIO: BriefingDados = {
   nome: "", email: "", whatsapp: "", empresa: "", siteAtual: "",
-  tipos: [], tipoOutro: "", objetivo: "",
+  tipos: [], objetivo: "",
   publico: "", problema: "", concorrentes: "",
   referencias: [{ url: "", gostou: "" }, { url: "", gostou: "" }, { url: "", gostou: "" }],
   naoGosta: "",
   identidade: "", cores: "", coresEvitar: "", estilos: [],
   essenciais: "", desejaveis: "",
   textos: "", imagens: "",
-  prazo: "", prazoData: "", orcamento: "", aprovador: "", observacoes: "",
+  prazo: "", orcamento: "", aprovador: "", observacoes: "",
+  outros: {},
 };
+
+/** Valor de uma lista com o "Outro" trocado pelo que o cliente escreveu. */
+export function comOutro(d: BriefingDados, campo: CampoOutro): string {
+  const v = d[campo] as string | string[];
+  const lista = Array.isArray(v) ? v : v ? [v] : [];
+  const texto = d.outros?.[campo]?.trim();
+  return lista.map((x) => (x === "Outro" ? (texto ? `Outro: ${texto}` : "Outro") : x)).join(", ");
+}
 
 // Arquivos aceitos (o bucket do Supabase confere de novo)
 export const ARQ_MAX_BYTES = 10 * 1024 * 1024;
@@ -97,8 +109,7 @@ export function resumoBriefing(d: BriefingDados, arquivos: BriefingArquivo[] = [
   add("Nome", d.nome); add("E-mail", d.email); add("WhatsApp", d.whatsapp); add("Empresa / projeto", d.empresa); add("Site atual", d.siteAtual);
 
   tit("Projeto");
-  const tipos = d.tipos.map((t) => (t === "Outro" && d.tipoOutro ? `Outro (${d.tipoOutro})` : t)).join(", ");
-  add("Tipo de serviço", tipos); add("Objetivo", d.objetivo);
+  add("Tipo de serviço", comOutro(d, "tipos")); add("Objetivo", d.objetivo);
 
   tit("Público e problema");
   add("Público-alvo", d.publico); add("Problema a resolver", d.problema); add("Concorrentes", d.concorrentes);
@@ -110,17 +121,17 @@ export function resumoBriefing(d: BriefingDados, arquivos: BriefingArquivo[] = [
   add("Não gosta", d.naoGosta);
 
   tit("Visual");
-  add("Identidade visual", d.identidade); add("Cores preferidas", d.cores); add("Cores a evitar", d.coresEvitar); add("Estilo", d.estilos.join(", "));
+  add("Identidade visual", comOutro(d, "identidade")); add("Cores preferidas", d.cores); add("Cores a evitar", d.coresEvitar); add("Estilo", comOutro(d, "estilos"));
 
   tit("Funcionalidades");
   add("Essenciais", d.essenciais); add("Desejáveis", d.desejaveis);
 
   tit("Conteúdo");
-  add("Textos", d.textos); add("Imagens", d.imagens);
+  add("Textos", comOutro(d, "textos")); add("Imagens", comOutro(d, "imagens"));
 
   tit("Prazo e investimento");
-  add("Prazo", d.prazo === "Tenho uma data específica" && d.prazoData ? `${d.prazo}: ${d.prazoData}` : d.prazo);
-  add("Faixa de orçamento", d.orcamento); add("Quem aprova", d.aprovador);
+  add("Prazo", comOutro(d, "prazo"));
+  add("Faixa de orçamento", comOutro(d, "orcamento")); add("Quem aprova", d.aprovador);
 
   if (arquivos.length) {
     tit("Arquivos");

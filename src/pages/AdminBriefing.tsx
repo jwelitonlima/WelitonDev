@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Copy, Download, Link2, Loader2, LogOut, RefreshCw, Trash2 } from "lucide-react";
 import { MarcaWeliton } from "@/components/MarcaWeliton";
-import { resumoBriefing, tamanhoLegivel, type BriefingArquivo, type BriefingDados } from "@/lib/briefing";
+import { comOutro, resumoBriefing, tamanhoLegivel, type BriefingArquivo, type BriefingDados } from "@/lib/briefing";
 
 const SB_URL = (((import.meta as any).env?.VITE_SUPABASE_URL as string | undefined) ?? "")
   .trim().replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
@@ -220,7 +220,6 @@ function Detalhe({ b, onMudou, onApagou }: { b: Briefing; onMudou: (b: Briefing)
   };
 
   const logo = b.arquivos.find((a) => a.logo);
-  const tipos = d.tipos.map((t) => (t === "Outro" && d.tipoOutro ? `Outro (${d.tipoOutro})` : t)).join(", ");
 
   return (
     <article className="space-y-6">
@@ -253,7 +252,7 @@ function Detalhe({ b, onMudou, onApagou }: { b: Briefing; onMudou: (b: Briefing)
         <Linha rotulo="Site / rede social" valor={d.siteAtual} />
       </Bloco>
       <Bloco titulo="Projeto">
-        <Linha rotulo="Serviço" valor={tipos} />
+        <Linha rotulo="Serviço" valor={comOutro(d, "tipos")} />
         <Linha rotulo="Objetivo" valor={d.objetivo} />
       </Bloco>
       <Bloco titulo="Público e problema">
@@ -274,20 +273,20 @@ function Detalhe({ b, onMudou, onApagou }: { b: Briefing; onMudou: (b: Briefing)
         <Linha rotulo="Não gosta" valor={d.naoGosta} />
       </Bloco>
       <Bloco titulo="Visual">
-        <Linha rotulo="Identidade" valor={d.identidade} />
+        <Linha rotulo="Identidade" valor={comOutro(d, "identidade")} />
         <Linha rotulo="Cores" valor={d.cores} />
         <Linha rotulo="Evitar" valor={d.coresEvitar} />
-        <Linha rotulo="Estilo" valor={d.estilos.join(", ")} />
+        <Linha rotulo="Estilo" valor={comOutro(d, "estilos")} />
       </Bloco>
       <Bloco titulo="Funcionalidades">
         <Linha rotulo="Essenciais" valor={d.essenciais} />
         <Linha rotulo="Desejáveis" valor={d.desejaveis} />
       </Bloco>
       <Bloco titulo="Conteúdo e prazo">
-        <Linha rotulo="Textos" valor={d.textos} />
-        <Linha rotulo="Imagens" valor={d.imagens} />
-        <Linha rotulo="Prazo" valor={d.prazo === "Tenho uma data específica" && d.prazoData ? `${d.prazo}: ${d.prazoData}` : d.prazo} />
-        <Linha rotulo="Orçamento" valor={d.orcamento} />
+        <Linha rotulo="Textos" valor={comOutro(d, "textos")} />
+        <Linha rotulo="Imagens" valor={comOutro(d, "imagens")} />
+        <Linha rotulo="Prazo" valor={comOutro(d, "prazo")} />
+        <Linha rotulo="Orçamento" valor={comOutro(d, "orcamento")} />
         <Linha rotulo="Quem aprova" valor={d.aprovador} />
         <Linha rotulo="Observações" valor={d.observacoes} />
       </Bloco>
