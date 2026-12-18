@@ -98,7 +98,7 @@ const Home = () => {
             </div>
 
             <p className="text-base sm:text-lg text-muted-foreground max-w-md mb-8 lg:mb-10 leading-relaxed">
-              Construo automações e agentes de IA e as interfaces que colocam isso em produção: sites, catálogos e painéis que automatizam o que antes era trabalho manual. Os projetos abaixo estão no ar e resolvem problema real de negócio.</p>
+              Automatizo tarefas que consomem o tempo do seu time, como triagem, atendimento e relatório, com agentes de IA, sites e painéis que já entram em produção. Os projetos abaixo resolvem problema real de negócio.</p>
 
             <TransitionLink
               to="/sobre"
@@ -155,7 +155,7 @@ const Home = () => {
             className="max-w-3xl"
           >
             <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold tracking-[-0.025em] text-foreground leading-[1.25] text-balance mb-6">
-              Tiro trabalho repetitivo das pessoas: automações, agentes de IA, sites e catálogos que vendem. Alguns projetos abaixo, do app clínico ao catálogo que fecha pedido pelo WhatsApp.</p>
+              Hora gasta em tarefa repetitiva é hora que podia virar venda: agentes de IA, sites e catálogos que vendem sozinhos. Alguns projetos abaixo, do app clínico ao catálogo que fecha pedido pelo WhatsApp.</p>
             <TransitionLink to="/sobre" className="text-sm link-underline text-foreground font-medium inline-flex items-center gap-2">
               Sobre mim →
             </TransitionLink>
@@ -169,8 +169,8 @@ const Home = () => {
           
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8">
             <div>
-              <p className="text-xs sm:text-sm uppercase tracking-widest text-muted-foreground mb-2">Portfólio</p>
-              <h2 className="text-2xl sm:text-3xl md:text-5xl font-semibold tracking-[-0.035em] text-foreground">Trabalhos Recentes</h2>
+              <p className="text-xs sm:text-sm uppercase tracking-widest text-muted-foreground mb-2">Estudos de caso</p>
+              <h2 className="text-2xl sm:text-3xl md:text-5xl font-semibold tracking-[-0.035em] text-foreground">O Que Já Construí</h2>
             </div>
             
             <ViewToggle value={view} onChange={setView} />

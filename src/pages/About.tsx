@@ -13,17 +13,17 @@ const aboutPhotos = [aboutPhoto1, aboutPhoto2, aboutPhoto3, aboutPhoto4];
 const services = [
   {
     title: "Agentes e Automações com IA",
-    description: "Fluxos no n8n e agentes com LLMs (Groq, Llama) que analisam dados, tomam uma decisão e avisam as pessoas, como o alerta no Telegram do FreteAI.",
+    description: "Fluxos em n8n e agentes com LLMs (Groq, Llama) que tiram tarefa repetitiva da rotina do seu time: analisam dado, decidem e avisam quem precisa saber, como o alerta no Telegram do FreteAI.",
     icon: BrainCircuit,
   },
   {
     title: "Desenvolvimento de Produto",
-    description: "Aplicações web de ponta a ponta com React, TypeScript e Vite, com funções serverless na Vercel e banco no Supabase. Interfaces pensadas para o uso no dia a dia.",
+    description: "App web de ponta a ponta (React, TypeScript, Vite, funções serverless na Vercel, banco no Supabase) pensado pra quem usa todo dia, não só pra demo. Menos retrabalho, mais gente usando de verdade.",
     icon: Code,
   },
   {
     title: "Dados e Dashboards",
-    description: "Pipelines em Python e Pandas, SQL e dashboards com Streamlit, Plotly e React para transformar dado bruto em decisão.",
+    description: "Pipeline em Python, Pandas e SQL, dashboard em Streamlit, Plotly e React, que transforma dado bruto numa decisão que seu time consegue tomar na hora.",
     icon: Database,
   },
 ];

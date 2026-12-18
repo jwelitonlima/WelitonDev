@@ -143,7 +143,7 @@ const ContactPage = () => {
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.1] text-dark-fg mb-10 sm:mb-16"
             >
-              Vamos conversar
+              Me conta o que está travando
             </motion.h1>
 
             <form onSubmit={handleSubmit} className="space-y-8 sm:space-y-12">
