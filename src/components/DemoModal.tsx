@@ -28,11 +28,17 @@ export const DemoModal = ({ isOpen, onClose, url, title, variant = "wide", discl
     };
   }, [isOpen, onClose]);
 
-  // No mobile ocupa a tela inteira; no desktop, celular (phone) ou janela larga (wide)
-  const sizeClass =
-    variant === "phone"
-      ? "w-full h-[100dvh] sm:w-[400px] sm:h-[min(860px,92vh)] sm:rounded-[2rem]"
-      : "w-full h-[100dvh] sm:h-[85vh] max-w-6xl sm:rounded-xl";
+  const isPhone = variant === "phone";
+
+  // Tela pequena: ocupa tudo, sem moldura (já é a tela real). A partir de sm,
+  // vira mockup de dispositivo: celular (phone) ou laptop (wide).
+  const sizeClass = isPhone
+    ? "w-full h-[100dvh] sm:w-[380px] sm:h-[min(820px,88vh)]"
+    : "w-full h-[100dvh] sm:h-[78vh] sm:max-h-[720px] max-w-5xl";
+
+  const bezelClass = isPhone
+    ? "sm:rounded-[2.8rem] sm:border-[10px] sm:border-[#1a1a1a] sm:shadow-[0_0_0_2px_#3a3a3a]"
+    : "sm:rounded-t-xl sm:border-x-[10px] sm:border-t-[10px] sm:border-[#1a1a1a]";
 
   return (
     <AnimatePresence>
@@ -47,64 +53,99 @@ export const DemoModal = ({ isOpen, onClose, url, title, variant = "wide", discl
           aria-modal="true"
           aria-label={`Demo de ${title}`}
         >
-          <motion.div
-            initial={{ scale: 0.95, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0, y: 20 }}
-            transition={{ type: "spring", duration: 0.5 }}
-            className={`relative ${sizeClass} bg-background overflow-hidden shadow-2xl flex flex-col`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Cabeçalho */}
-            <div className="flex items-center justify-between p-3 sm:p-4 border-b border-border bg-background z-10 shrink-0">
-              <h3 className="font-semibold text-sm sm:text-base text-foreground truncate pr-2">
-                {title} <span className="hidden sm:inline">- Demo</span>
-              </h3>
+          <div className="flex flex-col items-center">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 20 }}
+              transition={{ type: "spring", duration: 0.5 }}
+              className={`relative ${sizeClass} ${bezelClass} bg-background overflow-hidden shadow-2xl flex flex-col`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Notch do celular (só aparece no mockup, a partir de sm) */}
+              {isPhone && (
+                <div className="hidden sm:flex absolute top-0 inset-x-0 h-5 items-center justify-center z-20 pointer-events-none">
+                  <div className="w-20 h-4 bg-[#1a1a1a] rounded-b-xl" />
+                </div>
+              )}
 
-              <div className="flex items-center gap-2">
-                {/* Alternativa: abrir o app numa aba própria */}
-                <a
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-secondary text-foreground hover:bg-secondary/80 transition-colors text-xs font-medium whitespace-nowrap"
-                  title="Abrir em nova aba"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  <span>Nova aba</span>
-                </a>
+              {/* Barra de janela estilo laptop (só aparece no mockup wide, a partir de sm) */}
+              {!isPhone && (
+                <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-[#1a1a1a] shrink-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+                </div>
+              )}
 
-                <button
-                  onClick={onClose}
-                  className="p-2 rounded-full bg-secondary hover:bg-secondary/80 transition-colors text-foreground"
-                  aria-label="Fechar demo"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+              {/* Cabeçalho */}
+              <div className="flex items-center justify-between p-3 sm:p-4 border-b border-border bg-background z-10 shrink-0">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground truncate pr-2">
+                  {title} <span className="hidden sm:inline">- Demo</span>
+                </h3>
+
+                <div className="flex items-center gap-2">
+                  {/* Alternativa: abrir o app numa aba própria */}
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-secondary text-foreground hover:bg-secondary/80 transition-colors text-xs font-medium whitespace-nowrap"
+                    title="Abrir em nova aba"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>Nova aba</span>
+                  </a>
+
+                  <button
+                    onClick={onClose}
+                    className="p-2 rounded-full bg-secondary hover:bg-secondary/80 transition-colors text-foreground"
+                    aria-label="Fechar demo"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
-            </div>
 
-            {disclaimer && (
-              <p
-                role="note"
-                className="shrink-0 border-b border-amber-500/40 bg-amber-500/10 px-4 py-2 text-[11px] sm:text-xs leading-snug text-foreground"
+              {disclaimer && (
+                <p
+                  role="note"
+                  className="shrink-0 border-b border-amber-500/40 bg-amber-500/10 px-4 py-2 text-[11px] sm:text-xs leading-snug text-foreground"
+                >
+                  <span className="font-semibold">Aviso: </span>
+                  {disclaimer}
+                </p>
+              )}
+
+              {/* App embutido */}
+              <div className="flex-1 w-full bg-slate-100 relative overflow-hidden">
+                <iframe
+                  src={url}
+                  title={`Demo de ${title}`}
+                  className="w-full h-full border-0 absolute inset-0"
+                  allow="camera; clipboard-write"
+                  style={{ touchAction: "pan-y" }}
+                />
+              </div>
+
+              {/* Home indicator do celular */}
+              {isPhone && (
+                <div className="hidden sm:flex absolute bottom-1.5 inset-x-0 justify-center z-20 pointer-events-none">
+                  <div className="w-28 h-1 bg-foreground/30 rounded-full" />
+                </div>
+              )}
+            </motion.div>
+
+            {/* Base do laptop (só aparece no mockup wide, a partir de sm) */}
+            {!isPhone && (
+              <div
+                className="hidden sm:block w-full max-w-5xl h-4 rounded-b-xl shadow-[0_15px_30px_rgba(0,0,0,0.4)]"
+                style={{ background: "linear-gradient(to bottom, #9ca3af, #4b5563)" }}
               >
-                <span className="font-semibold">Aviso: </span>
-                {disclaimer}
-              </p>
+                <div className="mx-auto w-24 h-1.5 bg-gray-700 rounded-b-md" />
+              </div>
             )}
-
-            {/* App embutido */}
-            <div className="flex-1 w-full bg-slate-100 relative overflow-hidden">
-              <iframe
-                src={url}
-                title={`Demo de ${title}`}
-                className="w-full h-full border-0 absolute inset-0"
-                allow="camera; clipboard-write"
-                style={{ touchAction: "pan-y" }}
-              />
-            </div>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

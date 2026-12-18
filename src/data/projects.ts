@@ -12,6 +12,8 @@ import projectMaisonCherie from "@/assets/project-maison-cherie.jpg";
 import siteAdrianMockup1 from "@/assets/site-adrian-mockup-1.png";
 import siteAdrianMockup2 from "@/assets/site-adrian-mockup-2.png";
 import maisonCherieMockup1 from "@/assets/maison-cherie-mockup-1.png";
+import siteAdrianVideo from "@/assets/optimized/site-adrian-video-web.mp4";
+import maisonCherieVideo from "@/assets/optimized/maison-cherie-video-web.mp4";
 
 const projectInteraMed = mockup1;
 
@@ -49,7 +51,7 @@ export const inCategory = (p: Project, c: Project["category"]) =>
 export const allProjects: Project[] = [
   {
     slug: "frete-ai",
-    title: "FreteAI — Agente de IA para Monitoramento de Fretes",
+    title: "FreteAI: Agente de IA para Monitoramento de Fretes",
     client: "Projeto de Inovação Acadêmica",
     location: "Feira de Santana - Bahia",
     services: "IA, Automação & Full-Stack",
@@ -68,7 +70,7 @@ export const allProjects: Project[] = [
   },
   {
     slug: "interamed",
-    title: "InteraMed — Protótipo de Apoio à Checagem de Interações Medicamentosas",
+    title: "InteraMed: Protótipo de Apoio à Checagem de Interações Medicamentosas",
     client: "Co-criação com João Victor Pinheiro Acadêmico de Enfermagem - UFPI",
     location: "Picos, Piauí",
     services: "IA & Full-Stack",
@@ -90,7 +92,7 @@ export const allProjects: Project[] = [
   },
   {
     slug: "delivery-insights",
-    title: "Dashboard Insights — Análise Logística com IA",
+    title: "Dashboard Insights: Análise Logística com IA",
     client: "Data Science & Analytics",
     location: "Brasil (Remoto)",
     services: "Dados & IA",
@@ -123,9 +125,10 @@ export const allProjects: Project[] = [
     technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "Three.js", "GSAP"],
     result: "Site de página única, responsivo, com abertura animada, seções de atuação clínica/esportiva/fitoterápica e CTA de agendamento, hospedado por fora da conta pessoal do cliente.",
     gallery: [siteAdrianMockup1, siteAdrianMockup2],
+    videoUrl: siteAdrianVideo,
     demoUrl: "/demos/adrian/index.html",
     embedDemo: true,
-    deviceType: "desktop",
+    deviceType: "mobile",
   },
   {
     slug: "maison-cherie",
@@ -143,8 +146,9 @@ export const allProjects: Project[] = [
     result: "Catálogo funcional e autocontido, com vitrine animada, seleção de sabores com preço fixo e um carrinho que monta a mensagem de pedido pronta para o WhatsApp.",
     disclaimer: "Alguns dados deste projeto foram alterados para preservar a confidencialidade do cliente, conforme a LGPD.",
     gallery: [maisonCherieMockup1],
+    videoUrl: maisonCherieVideo,
     demoUrl: "/demos/maison-cherie/index.html",
     embedDemo: true,
-    deviceType: "mobile",
+    deviceType: "desktop",
   },
 ];

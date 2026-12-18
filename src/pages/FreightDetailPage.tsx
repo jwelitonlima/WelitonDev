@@ -29,7 +29,7 @@ const FreightDetail = () => {
   }
 
   const eta = new Date(freight.eta);
-  const reportText = `📦 Relatório de Frete — ${freight.code}\n\nOrigem: ${freight.origin}\nDestino: ${freight.destination}\nStatus: ${freight.status === "entregue" ? "Entregue" : freight.status === "em_transito" ? "Em trânsito" : freight.status === "atrasado" ? "Atrasado" : "Crítico"}\nPrevisão: ${eta.toLocaleDateString("pt-BR")} às ${eta.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}\nTransportadora: ${freight.carrier}\nProgresso: ${freight.progress}%\n\n${freight.incidents.length > 0 ? "⚠️ Incidentes:\n" + freight.incidents.map((i) => `- ${incidentLabels[i.type]}: ${i.description}`).join("\n") : "✅ Sem incidentes registrados."}\n\nAtualizado em: ${new Date().toLocaleString("pt-BR")}`;
+  const reportText = `📦 Relatório de Frete: ${freight.code}\n\nOrigem: ${freight.origin}\nDestino: ${freight.destination}\nStatus: ${freight.status === "entregue" ? "Entregue" : freight.status === "em_transito" ? "Em trânsito" : freight.status === "atrasado" ? "Atrasado" : "Crítico"}\nPrevisão: ${eta.toLocaleDateString("pt-BR")} às ${eta.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}\nTransportadora: ${freight.carrier}\nProgresso: ${freight.progress}%\n\n${freight.incidents.length > 0 ? "⚠️ Incidentes:\n" + freight.incidents.map((i) => `- ${incidentLabels[i.type]}: ${i.description}`).join("\n") : "✅ Sem incidentes registrados."}\n\nAtualizado em: ${new Date().toLocaleString("pt-BR")}`;
 
   const handleCopyReport = () => {
     navigator.clipboard.writeText(reportText);

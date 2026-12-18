@@ -126,17 +126,6 @@ const ProjectDetail = () => {
                 </p>
               )}
 
-              {project.embedDemo && project.demoUrl && (
-                <a
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-foreground link-underline"
-                >
-                  Abrir o app em nova aba <ArrowUpRight className="h-4 w-4" />
-                </a>
-              )}
-
               {project.repoUrl && (
                 <a
                   href={project.repoUrl}
@@ -282,7 +271,7 @@ const ProjectDetail = () => {
           isOpen={demoOpen}
           onClose={closeDemo}
           url={project.demoUrl}
-          title={project.title.split(" — ")[0]}
+          title={project.title.split(": ")[0]}
           variant={project.deviceType === "mobile" ? "phone" : "wide"}
           disclaimer={project.disclaimer}
         />

@@ -55,8 +55,8 @@ export function ProjectList({ projects }: { projects: Project[] }) {
   return (
     <ol className="border-t border-border">
       {projects.map((p, i) => {
-        const [nome, ...resto] = p.title.split(" — ");
-        const subtitulo = resto.join(" — ") || p.client;
+        const [nome, ...resto] = p.title.split(": ");
+        const subtitulo = resto.join(": ") || p.client;
         const demo = !!p.demoUrl || p.slug === ESPIAN_SLUG;
         return (
           <li key={p.slug} className="border-b border-border">
