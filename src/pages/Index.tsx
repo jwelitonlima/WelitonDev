@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import TransitionLink from "@/components/TransitionLink";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown, Volume2 } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import heroPortrait1 from "@/assets/optimized/hero-memoji.webp";
 import heroPortrait2 from "@/assets/optimized/hero-memoji-2.webp";
 import heroPortrait3 from "@/assets/optimized/hero-memoji-3.webp";
@@ -26,7 +26,7 @@ const Home = () => {
   const [portraitIndex, setPortraitIndex] = useState(0);
   const [filter, setFilter] = useState<Filter>("all");
   const [view, setView] = useState<ViewMode>("grid");
-  const { imageIndex: maxImageIndex, caption: maxCaption, ativo: maxAtivo, repetirComVoz } = useMaxGreeting();
+  const { imageIndex: maxImageIndex, caption: maxCaption, ativo: maxAtivo } = useMaxGreeting();
   const indiceFotoAtual = maxImageIndex ?? portraitIndex;
 
   // `catalog` = M.A.X. + seus projetos (src/data/espian-project.ts)
@@ -70,15 +70,6 @@ const Home = () => {
             />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-transparent" style={{ backgroundSize: '100% 70%', backgroundPosition: 'bottom', backgroundRepeat: 'no-repeat' }} />
-          <button
-            type="button"
-            onClick={repetirComVoz}
-            aria-label="Ouvir o M.A.X."
-            title="Ouvir o M.A.X."
-            className="absolute top-24 right-4 z-10 w-9 h-9 rounded-full bg-background/80 backdrop-blur-md border border-border flex items-center justify-center text-foreground/70 active:text-primary transition-colors"
-          >
-            <Volume2 className="w-4 h-4" />
-          </button>
           <AnimatePresence>
             {maxCaption && (
               <motion.div
@@ -177,16 +168,6 @@ const Home = () => {
                   className="absolute inset-3 rounded-[26px] ring-2 ring-primary/50 pointer-events-none"
                 />
               )}
-
-              <button
-                type="button"
-                onClick={repetirComVoz}
-                aria-label="Ouvir o M.A.X."
-                title="Ouvir o M.A.X."
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-background/80 backdrop-blur-md border border-border flex items-center justify-center text-foreground/70 hover:text-primary hover:border-primary/40 transition-colors"
-              >
-                <Volume2 className="w-4 h-4" />
-              </button>
 
               <AnimatePresence>
                 {maxCaption && (

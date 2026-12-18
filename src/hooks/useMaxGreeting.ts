@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 export interface MaxBeat {
   /** Índice da imagem do memoji pra essa fala, dentro do array `heroPortraits`. */
   imageIndex: number;
-  /** Texto exibido no balão e também falado em voz (Web Speech API). */
+  /** Texto exibido no balão. */
   text: string;
   /** Quanto tempo (ms) esse "beat" fica na tela antes do próximo. */
   durationMs: number;
@@ -25,63 +25,32 @@ const BEATS: MaxBeat[] = [
 
 const CHAVE_SESSAO = "max-greeting-played";
 
-function falar(texto: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  try {
-    const utter = new SpeechSynthesisUtterance(texto);
-    utter.lang = "pt-BR";
-    const vozes = window.speechSynthesis.getVoices();
-    const vozPt = vozes.find((v) => v.lang?.toLowerCase().startsWith("pt"));
-    if (vozPt) utter.voice = vozPt;
-    utter.rate = 1;
-    window.speechSynthesis.speak(utter);
-  } catch {
-    // Navegador sem suporte, ou autoplay de áudio bloqueado: segue só com a legenda.
-  }
-}
-
 /**
- * Toca a saudação do M.A.X. uma vez por sessão (texto + troca de foto do memoji),
- * com narração por voz quando o navegador permite. Vários navegadores só liberam
- * áudio depois de um gesto da pessoa, por isso o autoplay roda sem voz e existe
- * `repetirComVoz` pra tocar com áudio a partir de um clique.
+ * Toca a saudação do M.A.X. uma vez por sessão: troca de foto do memoji
+ * (neutra → pensativa → confiante) com legenda animada, sem áudio.
  */
 export function useMaxGreeting() {
   const [beatIndex, setBeatIndex] = useState<number | null>(null);
   const timers = useRef<number[]>([]);
 
-  const limparTimers = () => {
-    timers.current.forEach((t) => window.clearTimeout(t));
-    timers.current = [];
-  };
+  useEffect(() => {
+    const jaTocou = sessionStorage.getItem(CHAVE_SESSAO);
+    if (jaTocou) return;
+    sessionStorage.setItem(CHAVE_SESSAO, "1");
 
-  const tocar = (comVoz: boolean) => {
-    limparTimers();
-    window.speechSynthesis?.cancel();
     let acumulado = 0;
-    BEATS.forEach((beat, i) => {
-      const t = window.setTimeout(() => {
-        setBeatIndex(i);
-        if (comVoz) falar(beat.text);
-      }, acumulado);
+    BEATS.forEach((_, i) => {
+      const t = window.setTimeout(() => setBeatIndex(i), acumulado);
       timers.current.push(t);
-      acumulado += beat.durationMs;
+      acumulado += BEATS[i].durationMs;
     });
     const tFim = window.setTimeout(() => setBeatIndex(null), acumulado);
     timers.current.push(tFim);
-  };
 
-  useEffect(() => {
-    const jaTocou = sessionStorage.getItem(CHAVE_SESSAO);
-    if (!jaTocou) {
-      sessionStorage.setItem(CHAVE_SESSAO, "1");
-      tocar(false);
-    }
     return () => {
-      limparTimers();
-      window.speechSynthesis?.cancel();
+      timers.current.forEach((t) => window.clearTimeout(t));
+      timers.current = [];
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const beat = beatIndex !== null ? BEATS[beatIndex] : null;
@@ -93,7 +62,5 @@ export function useMaxGreeting() {
     caption: beat?.text ?? null,
     /** true enquanto a sequência está rodando. */
     ativo: beat !== null,
-    /** Toca de novo, desta vez com voz (chamar a partir de um clique). */
-    repetirComVoz: () => tocar(true),
   };
 }
