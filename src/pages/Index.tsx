@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import TransitionLink from "@/components/TransitionLink";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Volume2 } from "lucide-react";
 import heroPortrait1 from "@/assets/optimized/hero-memoji.webp";
 import heroPortrait2 from "@/assets/optimized/hero-memoji-2.webp";
 import heroPortrait3 from "@/assets/optimized/hero-memoji-3.webp";
 import heroPortrait4 from "@/assets/optimized/hero-memoji-4.webp";
+import { useMaxGreeting } from "@/hooks/useMaxGreeting";
 import WavyDivider from "@/components/WavyDivider";
 import Footer from "@/components/Footer";
 import { inCategory } from "@/data/projects";
@@ -25,6 +26,8 @@ const Home = () => {
   const [portraitIndex, setPortraitIndex] = useState(0);
   const [filter, setFilter] = useState<Filter>("all");
   const [view, setView] = useState<ViewMode>("grid");
+  const { imageIndex: maxImageIndex, caption: maxCaption, ativo: maxAtivo, repetirComVoz } = useMaxGreeting();
+  const indiceFotoAtual = maxImageIndex ?? portraitIndex;
 
   // `catalog` = M.A.X. + seus projetos (src/data/espian-project.ts)
   const filtered = filter === "all" ? catalog : catalog.filter((p) => inCategory(p, filter));
@@ -47,17 +50,49 @@ const Home = () => {
         <div className="absolute inset-0 lg:hidden">
           <AnimatePresence mode="wait">
             <motion.img
-              key={portraitIndex}
+              key={indiceFotoAtual}
               initial={{ opacity: 0, scale: 1.05 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              src={heroPortraits[portraitIndex]}
+              src={heroPortraits[indiceFotoAtual]}
               alt="Weliton Dev"
               className="w-full h-full object-cover object-top"
             />
           </AnimatePresence>
+          {maxAtivo && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, scale: [1, 1.04, 1] }}
+              exit={{ opacity: 0 }}
+              transition={{ scale: { repeat: Infinity, duration: 1.6, ease: "easeInOut" } }}
+              className="absolute inset-6 rounded-[40px] ring-2 ring-primary/50 pointer-events-none"
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-transparent" style={{ backgroundSize: '100% 70%', backgroundPosition: 'bottom', backgroundRepeat: 'no-repeat' }} />
+          <button
+            type="button"
+            onClick={repetirComVoz}
+            aria-label="Ouvir o M.A.X."
+            title="Ouvir o M.A.X."
+            className="absolute top-24 right-4 z-10 w-9 h-9 rounded-full bg-background/80 backdrop-blur-md border border-border flex items-center justify-center text-foreground/70 active:text-primary transition-colors"
+          >
+            <Volume2 className="w-4 h-4" />
+          </button>
+          <AnimatePresence>
+            {maxCaption && (
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 12 }}
+                transition={{ duration: 0.4 }}
+                className="absolute left-4 right-4 bottom-28 sm:bottom-32 z-10 rounded-2xl bg-background/90 backdrop-blur-md border border-border px-4 py-3 shadow-lg"
+              >
+                <p className="text-[11px] font-semibold tracking-wide text-primary mb-1">M.A.X.</p>
+                <p className="text-sm text-foreground leading-snug">{maxCaption}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <div className="container-wide w-full grid lg:grid-cols-2 gap-8 lg:gap-12 items-end lg:items-center relative z-10 pt-24 pb-12 lg:pb-16">
@@ -117,7 +152,7 @@ const Home = () => {
             <div className="relative rounded-[32px] overflow-hidden aspect-[3/4] max-w-md ml-auto shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
               <AnimatePresence mode="wait">
                 <motion.img
-                  key={portraitIndex}
+                  key={indiceFotoAtual}
                   initial={{ opacity: 0, scale: 1.08, filter: "blur(12px)" }}
                   animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                   exit={{ opacity: 0, scale: 0.95, filter: "blur(12px)" }}
@@ -127,10 +162,45 @@ const Home = () => {
                     opacity: { duration: 0.6 },
                     scale: { duration: 1.1 },
                   }}
-                  src={heroPortraits[portraitIndex]}
+                  src={heroPortraits[indiceFotoAtual]}
                   alt="Weliton Dev"
                   className="w-full h-full object-cover"
                 />
+              </AnimatePresence>
+
+              {maxAtivo && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, scale: [1, 1.035, 1] }}
+                  exit={{ opacity: 0 }}
+                  transition={{ scale: { repeat: Infinity, duration: 1.6, ease: "easeInOut" } }}
+                  className="absolute inset-3 rounded-[26px] ring-2 ring-primary/50 pointer-events-none"
+                />
+              )}
+
+              <button
+                type="button"
+                onClick={repetirComVoz}
+                aria-label="Ouvir o M.A.X."
+                title="Ouvir o M.A.X."
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-background/80 backdrop-blur-md border border-border flex items-center justify-center text-foreground/70 hover:text-primary hover:border-primary/40 transition-colors"
+              >
+                <Volume2 className="w-4 h-4" />
+              </button>
+
+              <AnimatePresence>
+                {maxCaption && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 14 }}
+                    transition={{ duration: 0.4 }}
+                    className="absolute left-4 right-4 bottom-4 rounded-2xl bg-background/90 backdrop-blur-md border border-border px-4 py-3 shadow-lg"
+                  >
+                    <p className="text-[11px] font-semibold tracking-wide text-primary mb-1">M.A.X.</p>
+                    <p className="text-sm text-foreground leading-snug">{maxCaption}</p>
+                  </motion.div>
+                )}
               </AnimatePresence>
             </div>
           </motion.div>
