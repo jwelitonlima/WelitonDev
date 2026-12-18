@@ -62,7 +62,7 @@ const AboutPage = () => {
               className="space-y-4"
             >
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                Sou de Picos, no Piauí. Comecei no suporte técnico do Grupo Meddi, administrando o ELO Digital Office, plataforma que conecta 6 setores e 22 unidades, e foi ali que me interessei por tirar trabalho repetitivo das pessoas.</p>
+                Comecei no suporte técnico administrando o ELO Digital Office, uma plataforma que conecta 6 setores e 22 unidades, e foi ali que me interessei por tirar trabalho repetitivo das pessoas.</p>
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                 Hoje construo com React e TypeScript nas interfaces, Python para dados e n8n com LLMs para montar agentes. Gosto de projeto que funciona de ponta a ponta, do dado até o alerta ou o dashboard que alguém realmente usa.</p>
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
