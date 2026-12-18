@@ -15,7 +15,7 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 // Função que renderiza o Mockup no Card
 const renderCardMedia = (project: Project) => {
-  // EspIAn: miniatura do painel (sem vídeo) — a demonstração interativa fica na página do projeto
+  // M.A.X.: miniatura do painel (sem vídeo) — a demonstração interativa fica na página do projeto
   if (project.slug === ESPIAN_SLUG) return <EspianCardPreview />;
 
   const isDesktop = project.deviceType === "desktop";

@@ -1,4 +1,4 @@
-// api/report.ts — resumo diário do EspIAn no Telegram (cron do vercel.json: "0 11 * * *" = 8h em Teresina)
+// api/report.ts — resumo diário do M.A.X. no Telegram (cron do vercel.json: "0 11 * * *" = 8h em Teresina)
 // Lê as tabelas `sessions` e `devices` (as mesmas do collect.ts) e envia o resumo do DIA ANTERIOR.
 // Aparelhos marcados como "meu aparelho" ficam de fora das contas.
 //

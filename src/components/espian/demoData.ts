@@ -1,4 +1,4 @@
-// src/components/espian/demoData.ts — dados 100% FICTÍCIOS para a demonstração pública do EspIAn.
+// src/components/espian/demoData.ts — dados 100% FICTÍCIOS para a demonstração pública do M.A.X..
 // Nada aqui vem de visitantes reais: tudo é gerado por um sorteio com semente fixa (mesmo resultado sempre),
 // com datas relativas a "hoje" para o painel nunca parecer parado no tempo.
 // Cumpre a mesma interface `Source` do painel real, mas em memória (nenhuma chamada de rede).

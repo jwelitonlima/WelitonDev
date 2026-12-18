@@ -1,4 +1,4 @@
--- EspIAn · Fase 3 — endurecimento de segurança (rode depois do phase2.sql). Pode rodar mais de uma vez.
+-- M.A.X. · Fase 3 — endurecimento de segurança (rode depois do phase2.sql). Pode rodar mais de uma vez.
 
 -- 1) search_path fixo nas funções (aviso "Function Search Path Mutable" do Supabase).
 alter function public.is_espian_admin() set search_path = '';

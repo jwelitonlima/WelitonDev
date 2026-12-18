@@ -1,4 +1,4 @@
-// src/components/espian/EspianAsk.tsx — aba "Pergunte ao EspIAn": conversa no estilo do Mensagens (iMessage).
+// src/components/espian/EspianAsk.tsx — aba "Pergunte ao M.A.X.": conversa no estilo do Mensagens (iMessage).
 // Mesmo componente no /admin (agente real, Gemini) e na demo do portfólio (respostas calculadas, sem IA).
 
 import { useEffect, useRef, useState } from "react";
@@ -80,9 +80,9 @@ const fmtArgs = (a: unknown) => {
 const hora = (t: number) => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
 const GREETING_REAL =
-  "Oi! Eu sou o analista do EspIAn, um agente de IA que consulta os dados do seu painel por ferramentas de leitura. Posso resumir um período, mostrar as páginas mais vistas, o que mais despertou interesse, as visitas em destaque e comparar duas semanas. Os números vêm do código; eu só explico. Por onde quer começar?";
+  "Oi! Eu sou o analista do M.A.X., um agente de IA que consulta os dados do seu painel por ferramentas de leitura. Posso resumir um período, mostrar as páginas mais vistas, o que mais despertou interesse, as visitas em destaque e comparar duas semanas. Os números vêm do código; eu só explico. Por onde quer começar?";
 const GREETING_DEMO =
-  "Oi! Eu sou o analista do EspIAn. Aqui, neste exemplo, respondo com os dados fictícios, sem IA. Toque em uma das perguntas acima.";
+  "Oi! Eu sou o analista do M.A.X.. Aqui, neste exemplo, respondo com os dados fictícios, sem IA. Toque em uma das perguntas acima.";
 
 export function EspianAsk({ agent, suggestions, demo = false }: { agent: AskAgent; suggestions: string[]; demo?: boolean }) {
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -116,7 +116,7 @@ export function EspianAsk({ agent, suggestions, demo = false }: { agent: AskAgen
     <section className="ea-glass ask">
       <style>{ASK_CSS}</style>
       <div className="ask-head">
-        <h2>Pergunte ao EspIAn.</h2>
+        <h2>Pergunte ao M.A.X..</h2>
         <span className="ask-note">
           {demo
             ? "Exemplo: respostas calculadas sobre os dados fictícios, sem IA. No painel real, quem responde é o Gemini, com as mesmas ferramentas."
@@ -135,7 +135,7 @@ export function EspianAsk({ agent, suggestions, demo = false }: { agent: AskAgen
               <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" /><circle cx="12" cy="12" r="2.6" fill="#fff" stroke="none" />
             </svg>
           </span>
-          <b>EspIAn</b>
+          <b>M.A.X.</b>
           <span>Analista de IA</span>
         </div>
 

@@ -1,4 +1,4 @@
-// src/components/espian/EspianPanel.tsx — painel visual do EspIAn (reutilizado pelo /admin e pela demo pública)
+// src/components/espian/EspianPanel.tsx — painel visual do M.A.X. (reutilizado pelo /admin e pela demo pública)
 // Não fala com o banco: recebe uma "fonte de dados" (Source). No /admin a fonte é o Supabase real;
 // na demo do portfólio é uma fonte em memória com dados 100% fictícios.
 // Sem dependências novas (React + SVG). Tema escuro próprio, isolado em `.ea`.
@@ -313,7 +313,7 @@ export const CSS = `
 .ea .ea-tile{padding:18px 20px}
 .ea .ea-tile .ea-num{margin-top:10px;font-size:clamp(30px,4vw,42px);font-weight:700}
 
-/* Como o EspIAn trabalha (arquitetura) */
+/* Como o M.A.X. trabalha (arquitetura) */
 .ea .ea-sec-t{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.045em;line-height:1.05}
 .ea .ea-sec-s{margin-top:6px;font-size:14px;line-height:1.55;color:var(--ea-muted);max-width:62ch}
 .ea .ea-pipe{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
@@ -651,9 +651,9 @@ const STACK = ["React", "TypeScript", "Vercel Functions", "Supabase", "Telegram 
 
 function Architecture() {
   return (
-    <section className="ea-arch space-y-4" aria-label="Como o EspIAn funciona">
+    <section className="ea-arch space-y-4" aria-label="Como o M.A.X. funciona">
       <div>
-        <h2 className="ea-sec-t">Como o EspIAn funciona.</h2>
+        <h2 className="ea-sec-t">Como o M.A.X. funciona.</h2>
         <p className="ea-sec-s">Do clique do visitante ao alerta no seu celular, sem ferramenta de automação pronta no meio. Cada etapa é código que eu entendo, versiono e consigo explicar.</p>
       </div>
       <div className="ea-pipe">
@@ -1046,7 +1046,7 @@ export type PanelProps = {
   demo?: boolean;
   /** Lê ?sid= da URL para abrir uma visita direto (link do Telegram). */
   deepLink?: boolean;
-  /** Agente de IA ("Pergunte ao EspIAn"). Sem ele, a aba não aparece. */
+  /** Agente de IA ("Pergunte ao M.A.X."). Sem ele, a aba não aparece. */
   agent?: { run: AskAgent; suggestions: string[] };
 };
 
@@ -1214,7 +1214,7 @@ export function EspianPanel({ source, onUnauthorized, actions, demo = false, dee
         </div>
 
         <footer className="ea-foot">
-          EspIAn · painel de análise de visitas do portfólio do Weliton
+          M.A.X. · painel de análise de visitas do portfólio do Weliton
         </footer>
       </main>
 

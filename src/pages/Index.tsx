@@ -26,7 +26,7 @@ const Home = () => {
   const [filter, setFilter] = useState<Filter>("all");
   const [view, setView] = useState<ViewMode>("grid");
 
-  // `catalog` = EspIAn + seus projetos (src/data/espian-project.ts)
+  // `catalog` = M.A.X. + seus projetos (src/data/espian-project.ts)
   const filtered = filter === "all" ? catalog : catalog.filter((p) => inCategory(p, filter));
   const devCount = catalog.filter((p) => inCategory(p, "development")).length;
   const dataCount = catalog.filter((p) => inCategory(p, "data")).length;

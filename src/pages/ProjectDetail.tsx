@@ -10,7 +10,7 @@ import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { ProjectMockup } from "@/components/ProjectMockup";
 import { DemoModal } from "@/components/DemoModal";
 
-// A demonstração do EspIAn é pesada (painel completo): só é baixada quando a página do projeto abre
+// A demonstração do M.A.X. é pesada (painel completo): só é baixada quando a página do projeto abre
 const EspianDemo = lazy(() => import("@/components/espian/EspianDemo"));
 
 const ease = [0.16, 1, 0.3, 1] as const;

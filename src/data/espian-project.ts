@@ -1,6 +1,6 @@
-// src/data/espian-project.ts — entrada do EspIAn no catálogo de projetos
+// src/data/espian-project.ts — entrada do M.A.X. no catálogo de projetos
 // Mantém o projeto separado de `src/data/projects.ts` para não mexer na sua lista atual:
-// `catalog` = EspIAn (primeiro) + todos os projetos existentes. Use `catalog` no lugar de `allProjects`
+// `catalog` = M.A.X. (primeiro) + todos os projetos existentes. Use `catalog` no lugar de `allProjects`
 // em Work.tsx e ProjectDetail.tsx (já está assim nas versões entregues).
 
 import { allProjects, type Project } from "@/data/projects";
@@ -10,7 +10,7 @@ export const ESPIAN_SLUG = "espian";
 // `as Project`: se o seu tipo tiver campos extras obrigatórios que eu não conheço, preencha-os aqui.
 export const espianProject = {
   slug: ESPIAN_SLUG,
-  title: "EspIAn — Telemetria e Alertas do Portfólio",
+  title: "M.A.X.: Matriz de Automação e Execução",
   client: "Projeto próprio",
   location: "Picos, PI",
   year: "2026",
@@ -44,5 +44,5 @@ export const espianProject = {
   technologies: ["Gemini API", "Function calling", "React", "TypeScript", "Vercel Functions", "Cron", "Supabase", "PostgreSQL", "Telegram Bot API", "Tailwind CSS"],
 } as unknown as Project;
 
-/** Catálogo completo: EspIAn primeiro, depois os projetos já existentes (sem duplicar o slug). */
+/** Catálogo completo: M.A.X. primeiro, depois os projetos já existentes (sem duplicar o slug). */
 export const catalog: Project[] = [espianProject, ...allProjects.filter((p) => p.slug !== ESPIAN_SLUG)];

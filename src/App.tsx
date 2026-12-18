@@ -19,7 +19,7 @@ const FreightDashboard = lazy(() => import("./pages/FreightDashboard"));
 const FreightTracking = lazy(() => import("./pages/FreightTracking"));
 const FreightDetailPage = lazy(() => import("./pages/FreightDetailPage"));
 const FreightSettings = lazy(() => import("./pages/FreightSettings"));
-const Admin = lazy(() => import("./pages/Admin")); // EspIAn 🕵️ — painel
+const Admin = lazy(() => import("./pages/Admin")); // M.A.X. 🕵️ — painel
 const Briefing = lazy(() => import("./pages/Briefing")); // briefing de clientes (link enviado pelo Weliton)
 const AdminBriefing = lazy(() => import("./pages/AdminBriefing")); // respostas do briefing (login)
 const InteraMedApp = lazy(() => import("./features/interamed/pages/InteraMedApp")); // app do InteraMed
@@ -72,7 +72,7 @@ const AppContent = () => {
           <Route path="/frete/:id" element={<FreightDetailPage />} />
           <Route path="/configuracoes" element={<FreightSettings />} />
 
-          {/* Painel do EspIAn (login obrigatório; fora do menu e do rastreamento) */}
+          {/* Painel do M.A.X. (login obrigatório; fora do menu e do rastreamento) */}
           <Route path="/admin" element={<Admin />} />
 
           {/* Briefing de clientes: fora do menu e dos buscadores; respostas em /admin-briefing (login) */}

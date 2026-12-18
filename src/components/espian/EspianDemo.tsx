@@ -1,4 +1,4 @@
-// src/components/espian/EspianDemo.tsx — demonstração pública e interativa do EspIAn (dados fictícios)
+// src/components/espian/EspianDemo.tsx — demonstração pública e interativa do M.A.X. (dados fictícios)
 // Carregada sob demanda (lazy) só na página do projeto. O painel é o mesmo do /admin;
 // a única diferença é a fonte de dados: aqui é em memória, sem rede e sem nenhum visitante real.
 
@@ -63,7 +63,7 @@ function TelegramExamples() {
       <div className="tg-chat" role="log" aria-label="Exemplo de mensagens do Telegram">
         {mensagens.map((m, i) => (
           <div key={i} className="tg-bubble" style={{ animationDelay: `${i * 90}ms` }}>
-            <div className="tg-bot">EspIAn Bot</div>
+            <div className="tg-bot">M.A.X. Bot</div>
             <Rich text={m.texto} />
             <span className="tg-time">{m.hora}</span>
           </div>

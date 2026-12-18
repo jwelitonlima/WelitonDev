@@ -1,4 +1,4 @@
-// src/components/espian/stats.ts — as "ferramentas" de leitura do agente do EspIAn.
+// src/components/espian/stats.ts — as "ferramentas" de leitura do agente do M.A.X..
 // Funções PURAS: recebem linhas de sessão e devolvem números. Quem calcula é o código, nunca o modelo de IA.
 // Usadas em dois lugares: na demo pública (navegador, dados fictícios) e em api/agent.ts (servidor, dados reais).
 // ATENÇÃO: api/agent.ts leva uma CÓPIA deste bloco (entre os marcadores "stats:inicio" e "stats:fim"),
@@ -63,7 +63,7 @@ export function resumoPeriodo(rows: StatRow[], dias: unknown, now: number) {
 }
 
 // Nome amigável de uma página do portfólio ("/" → "Home"). Usado no painel e no agente.
-const NOMES_PROJETO: Record<string, string> = { "espian": "EspIAn", "frete-ai": "FreteAI", "interamed": "InteraMed", "delivery-insights": "Delivery Insights" };
+const NOMES_PROJETO: Record<string, string> = { "espian": "M.A.X.", "frete-ai": "FreteAI", "interamed": "InteraMed", "delivery-insights": "Delivery Insights" };
 export function nomePagina(path: string | null | undefined): string {
   const p = (path ?? "").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
   const fixos: Record<string, string> = { "/": "Home", "/projetos": "Projetos", "/work": "Projetos", "/sobre": "Sobre", "/about": "Sobre", "/contato": "Contato", "/contact": "Contato", "/admin": "Painel admin" };

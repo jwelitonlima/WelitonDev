@@ -1,7 +1,7 @@
 import TransitionLink from "@/components/TransitionLink";
 import Footer from "@/components/Footer";
 
-// Aviso de privacidade: explica o que o EspIAn (monitor de visitas deste site) coleta.
+// Aviso de privacidade: explica o que o M.A.X. (monitor de visitas deste site) coleta.
 const Privacy = () => (
   <main className="section-light">
     <div className="container-wide max-w-3xl py-32 sm:py-40">
@@ -9,7 +9,7 @@ const Privacy = () => (
       <h1 className="text-3xl sm:text-5xl font-semibold text-foreground mb-8">O que este site coleta</h1>
       <div className="space-y-5 text-base sm:text-lg leading-relaxed text-foreground">
         <p>
-          Este portfólio usa o EspIAn, um monitor de visitas que eu mesmo construí. Ele registra como o site é usado
+          Este portfólio usa o M.A.X., um monitor de visitas que eu mesmo construí. Ele registra como o site é usado
           para eu entender quem chega até aqui e o que chama atenção.
         </p>
         <p className="font-medium">O que é registrado em cada visita:</p>

@@ -1,4 +1,4 @@
-// src/pages/Admin.tsx — painel privado do EspIAn (rota /admin)
+// src/pages/Admin.tsx — painel privado do M.A.X. (rota /admin)
 // Login (Supabase Auth) + fonte de dados real. Toda a parte visual está em
 // src/components/espian/EspianPanel.tsx (a mesma que a demo pública usa com dados fictícios).
 // Variáveis (Vercel + .env local):  VITE_SUPABASE_URL  e  VITE_SUPABASE_ANON_KEY  (chave "anon"/publishable).
@@ -140,7 +140,7 @@ function Login({ onDone }: { onDone: () => void }) {
     <div className="flex min-h-[100svh] items-center justify-center px-4 text-foreground">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 ea-glass p-6">
         <div>
-          <h1 className="text-lg font-semibold"><Emoji char="🕵️" /> EspIAn</h1>
+          <h1 className="text-lg font-semibold"><Emoji char="🕵️" /> M.A.X.</h1>
           <p className="text-sm text-muted-foreground">Acesso restrito ao painel.</p>
         </div>
         <label className="block text-sm">E-mail
@@ -181,7 +181,7 @@ function AdminInner() {
   // O painel não deve aparecer em buscadores
   useEffect(() => {
     const prev = document.title;
-    document.title = "EspIAn · painel";
+    document.title = "M.A.X. · painel";
     const meta = document.createElement("meta");
     meta.name = "robots";
     meta.content = "noindex, nofollow";

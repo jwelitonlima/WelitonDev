@@ -1,4 +1,4 @@
--- EspIAn · Fase 2 — aparelhos, sessões e acesso do painel admin
+-- M.A.X. · Fase 2 — aparelhos, sessões e acesso do painel admin
 -- Antes de rodar:
 --   1) Troque SEU_EMAIL_AQUI (1 vez, na função abaixo) pelo e-mail do usuário admin
 --      que você criar em Authentication > Users no Supabase.
