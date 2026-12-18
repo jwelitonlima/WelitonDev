@@ -155,7 +155,7 @@ const Home = () => {
             className="max-w-3xl"
           >
             <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold tracking-[-0.025em] text-foreground leading-[1.25] text-balance mb-6">
-              Cada hora presa em tarefa repetitiva é hora que não vira venda nem atendimento. Abaixo, alguns projetos reais: do app clínico ao catálogo que fecha pedido sozinho pelo WhatsApp.</p>
+              Cada hora presa em tarefa repetitiva é hora que não vira venda nem atendimento. Abaixo, projetos que desenvolvi: do app clínico ao catálogo que fecha pedido sozinho pelo WhatsApp.</p>
             <TransitionLink to="/sobre" className="text-sm link-underline text-foreground font-medium inline-flex items-center gap-2">
               Sobre mim →
             </TransitionLink>
