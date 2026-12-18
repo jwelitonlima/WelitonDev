@@ -9,6 +9,9 @@ import deliveryVideo from "@/assets/optimized/delivery-dashboard-video-web.mp4";
 import freteAiVideo from "@/assets/optimized/frete-ai-web.mp4"; 
 import projectSiteAdrian from "@/assets/project-site-adrian.jpg";
 import projectMaisonCherie from "@/assets/project-maison-cherie.jpg";
+import siteAdrianMockup1 from "@/assets/site-adrian-mockup-1.png";
+import siteAdrianMockup2 from "@/assets/site-adrian-mockup-2.png";
+import maisonCherieMockup1 from "@/assets/maison-cherie-mockup-1.png";
 
 const projectInteraMed = mockup1;
 
@@ -107,36 +110,39 @@ export const allProjects: Project[] = [
   },
   {
     slug: "site-adrian-nutricionista",
-    title: "Site para Adrian Martins — Nutrição Clínica e Esportiva",
-    client: "Adrian Martins — Nutricionista",
+    title: "Site para Adrian Martins, nutrição clínica e esportiva",
+    client: "Adrian Martins, nutricionista",
     location: "Brasil (atendimento online e presencial)",
     services: "Design & Desenvolvimento Front-end",
     year: "2026",
     category: "development",
     image: projectSiteAdrian,
-    description: "Site autoral para um nutricionista clínico e esportivo: vitrine em camadas (abertura, atuação, método e sobre), pensada pra transmitir autoridade e converter visita em consulta agendada.",
+    description: "Site para o nutricionista Adrian Martins: vitrine em camadas (abertura, atuação, método e sobre), pensada para transmitir autoridade e converter visita em consulta agendada.",
     challenge: "Um nutricionista vive de confiança: o site precisava parecer tão cuidado quanto o atendimento dele, sem cair no genérico de 'site de profissional de saúde' nem romper a Resolução do Conselho Federal de Nutricionistas (sem antes/depois, sem promessa de resultado).",
     solution: "Construí uma experiência editorial com Three.js e GSAP: logo animada na abertura, seções com temas de cor próprios (clínica, fitoterapia, método) e tipografia serifada de alto contraste. Toda configuração de marca (cores, textos, WhatsApp, Instagram) fica centralizada em um único arquivo, então trocar conteúdo não exige mexer em código de verdade.",
     technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "Three.js", "GSAP"],
     result: "Site de página única, responsivo, com abertura animada, seções de atuação clínica/esportiva/fitoterápica e CTA de agendamento, hospedado por fora da conta pessoal do cliente.",
+    gallery: [siteAdrianMockup1, siteAdrianMockup2],
     demoUrl: "/demos/adrian/index.html",
     embedDemo: true,
     deviceType: "desktop",
   },
   {
     slug: "maison-cherie",
-    title: "Maison Chérie — Catálogo Interativo de Macarons",
-    client: "Maison Chérie (marca fictícia, projeto autoral de demonstração)",
-    location: "Projeto autoral",
+    title: "Maison Chérie, catálogo interativo de macarons",
+    client: "Maison Chérie",
+    location: "Brasil",
     services: "Design & Desenvolvimento Front-end",
     year: "2026",
     category: "development",
     image: projectMaisonCherie,
-    description: "Catálogo autoral para uma marca fictícia de macarons: os sabores ficam numa fita infinita em forma de oito, que desacelera ao passar o mouse/dedo em cada macaron, com o pedido final montado e enviado pelo WhatsApp.",
-    challenge: "Catálogo de delivery costuma virar lista de preço sem graça. O objetivo era fazer o cliente folhear os sabores como quem passeia numa vitrine, sem perder a praticidade de montar o pedido rápido pelo celular.",
-    solution: "Desenvolvi a vitrine em React, com a fita de sabores em looping contínuo (curva em oito) desenhada e animada via CSS, que para suavemente no sabor sob o cursor/toque. O build (esbuild) gera um único arquivo HTML autocontido, com imagens e fontes embutidas em base64: zero dependência externa para rodar.",
+    description: "Catálogo para uma marca de macarons: os sabores ficam numa fita contínua em forma de oito, que desacelera ao passar o mouse ou o dedo em cada macaron, com o pedido final montado e enviado pelo WhatsApp.",
+    challenge: "Catálogo de delivery costuma virar uma lista de preço sem graça. O objetivo era fazer o cliente folhear os sabores como quem passeia numa vitrine, sem perder a praticidade de montar o pedido rápido pelo celular.",
+    solution: "Desenvolvi a vitrine em React, com a fita de sabores em looping contínuo, numa curva em oito desenhada e animada em CSS, que para suavemente no sabor sob o cursor ou toque. O build em esbuild gera um único arquivo HTML autocontido, com imagens e fontes embutidas em base64, sem depender de nada externo para rodar.",
     technologies: ["React", "esbuild", "Build single-file (base64 inline)", "CSS", "Pedido via WhatsApp"],
-    result: "Catálogo 100% funcional e autocontido, com vitrine animada, seleção de sabores com preço fixo e carrinho que monta a mensagem de pedido pronta pro WhatsApp.",
+    result: "Catálogo funcional e autocontido, com vitrine animada, seleção de sabores com preço fixo e um carrinho que monta a mensagem de pedido pronta para o WhatsApp.",
+    disclaimer: "Alguns dados deste projeto foram alterados para preservar a confidencialidade do cliente, conforme a LGPD.",
+    gallery: [maisonCherieMockup1],
     demoUrl: "/demos/maison-cherie/index.html",
     embedDemo: true,
     deviceType: "mobile",

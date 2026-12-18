@@ -98,7 +98,7 @@ const Home = () => {
             </div>
 
             <p className="text-base sm:text-lg text-muted-foreground max-w-md mb-8 lg:mb-10 leading-relaxed">
-              Construo automações e agentes com IA e as interfaces para usá-los no dia a dia. Os projetos abaixo funcionam de verdade, e em cada um eu conto o que aprendi.</p>
+              Construo automações e agentes de IA e as interfaces que colocam isso em produção: sites, catálogos e painéis que automatizam o que antes era trabalho manual. Os projetos abaixo estão no ar e resolvem problema real de negócio.</p>
 
             <TransitionLink
               to="/sobre"
@@ -155,7 +155,7 @@ const Home = () => {
             className="max-w-3xl"
           >
             <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold tracking-[-0.025em] text-foreground leading-[1.25] text-balance mb-6">
-              Gosto de tirar trabalho repetitivo das pessoas: automações, agentes de IA e painéis que mostram o que importa. Aqui estão alguns projetos, do app clínico ao monitor que roda neste próprio site.</p>
+              Tiro trabalho repetitivo das pessoas: automações, agentes de IA, sites e catálogos que vendem. Alguns projetos abaixo, do app clínico ao catálogo que fecha pedido pelo WhatsApp.</p>
             <TransitionLink to="/sobre" className="text-sm link-underline text-foreground font-medium inline-flex items-center gap-2">
               Sobre mim →
             </TransitionLink>
