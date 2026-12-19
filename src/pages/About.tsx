@@ -1,14 +1,15 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Globe, Palette, Code, Star, BrainCircuit, Database } from "lucide-react";
-import aboutPhoto1 from "@/assets/optimized/about-memoji.webp";
-import aboutPhoto2 from "@/assets/optimized/about-memoji-2.webp";
-import aboutPhoto3 from "@/assets/optimized/about-memoji-3.webp";
-import aboutPhoto4 from "@/assets/optimized/about-memoji-4.webp";
+import heroPortrait1 from "@/assets/optimized/hero-memoji.webp";
+import heroPortrait2 from "@/assets/optimized/hero-memoji-2.webp";
+import heroPortrait3 from "@/assets/optimized/hero-memoji-3.webp";
+import heroPortrait4 from "@/assets/optimized/hero-memoji-4.webp";
+import { CenaMaxTrabalhando } from "@/components/max-holograma/CenaMaxTrabalhando";
 import WavyDivider from "@/components/WavyDivider";
 import Footer from "@/components/Footer";
 
-const aboutPhotos = [aboutPhoto1, aboutPhoto2, aboutPhoto3, aboutPhoto4];
+// Mesmo avatar do Hero: os 4 memojis do Weliton que viram o holograma do M.A.X.
+const posesMax = { neutro: heroPortrait1, positivo: heroPortrait2, aceno: heroPortrait3, pensando: heroPortrait4 };
 
 const services = [
   {
@@ -29,15 +30,6 @@ const services = [
 ];
 
 const AboutPage = () => {
-  const [photoIndex, setPhotoIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setPhotoIndex((prev) => (prev + 1) % aboutPhotos.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
   return (
     <main>
       <section className="section-light pt-28 sm:pt-32 pb-16 sm:pb-20">
@@ -72,31 +64,14 @@ const AboutPage = () => {
             </motion.div>
           </div>
 
-          {/* Photo */}
+          {/* M.A.X. trabalhando: o holograma do Hero pergunta e resolve 3 tarefas, uma por vez */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
             animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
             transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl overflow-hidden mb-12 sm:mb-24 aspect-[16/9] sm:aspect-[16/7]"
+            className="flex justify-center mb-12 sm:mb-24"
           >
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={photoIndex}
-                initial={{ opacity: 0, scale: 1.08, filter: "blur(12px)" }}
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                exit={{ opacity: 0, scale: 0.95, filter: "blur(12px)" }}
-                transition={{
-                  duration: 0.9,
-                  ease: [0.16, 1, 0.3, 1],
-                  opacity: { duration: 0.6 },
-                  scale: { duration: 1.1 },
-                }}
-                src={aboutPhotos[photoIndex]}
-                alt="Weliton trabalhando"
-                className="w-full h-full object-cover"
-                loading={photoIndex === 0 ? "eager" : "lazy"}
-              />
-            </AnimatePresence>
+            <CenaMaxTrabalhando className="w-full max-w-6xl" poses={posesMax} />
           </motion.div>
 
           {/* Services */}
