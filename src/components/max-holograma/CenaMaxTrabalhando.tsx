@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MaxHologram, type MaoViva } from "./MaxHologram";
+import { MaxHologramVideo } from "./MaxHologramVideo";
 import { MaxAura } from "./MaxAura";
 import { analyzeFreightsWithAgent, type AgentActionLog } from "@/services/agentService";
 import { mockFreights } from "@/data/freightData";
@@ -322,11 +323,9 @@ export function CenaMaxTrabalhando({ poses, className = "", tempoFixo }: Props) 
   const escala = largura / L.W;
   const c = t % CICLO;
 
+  // `pose.alvo` ainda guia o leve movimento de câmera (teclando/pensando/positivo);
+  // `pose.img` só é usado pro flash de "re-projeção" entre uma etapa e outra.
   const pose = poseDe(c);
-  // cada camada guarda a última imagem dela, pra trocar sem "piscar" outra pose
-  const ultimaHero = useRef(2);
-  ultimaHero.current = ORDEM_HERO.indexOf(pose.img as ChaveHero);
-  const imgsHero = ORDEM_HERO.map((k) => poses[k]);
 
   /* ---- estado das três perguntas ---- */
   const ato = c < T_TROCA[0] ? 0 : c < T_TROCA[1] ? 1 : 2;
@@ -411,7 +410,7 @@ export function CenaMaxTrabalhando({ poses, className = "", tempoFixo }: Props) 
           <div style={{ position: "absolute", left: L.hero.l, top: L.hero.t, width: L.hero.w, height: L.hero.h, transform: "perspective(1100px) rotateY(-14deg)", WebkitMaskImage: FUNDO_MAX, maskImage: FUNDO_MAX }}>
             <div style={camada(true)}>
               <MaxAura state="idle" amplitude={0} intensity={1} />
-              <MaxHologram imagens={imgsHero} indice={ultimaHero.current} cabelos={CABELOS_HERO} maos={MAOS_HERO} digitando />
+              <MaxHologramVideo src="/max/trabalhando.mp4" poster="/max/trabalhando-poster.png" className="absolute inset-0" />
             </div>
           </div>
         </div>
