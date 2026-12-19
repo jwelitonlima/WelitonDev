@@ -139,7 +139,7 @@ export function MaxHologramVideo({ src, poster, onTime, className = "" }: Props)
   }, [src, onTime]);
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={className || "relative"}>
       {/* vídeo real fica fora da tela: só serve de textura pro canvas */}
       <video ref={videoRef} src={src} muted loop playsInline autoPlay preload="auto" style={{ position: "absolute", width: 1, height: 1, left: -9999, top: -9999 }} aria-hidden="true" />
       {semWebGL ? (
