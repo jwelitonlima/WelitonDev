@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TransitionLink from "@/components/TransitionLink";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowDown } from "lucide-react";
@@ -14,9 +14,6 @@ import { ViewToggle, ProjectList, type ViewMode } from "@/components/ProjectView
 type Filter = "all" | "development" | "data" | "ai";
 
 const greetings = ["Hello", "Hola", "Bonjour", "Olá", "やあ"];
-// o vídeo do Hero tem 8s e fala as 5 saudações em sequência, uma a cada 1.6s;
-// o texto acompanha o tempo real do vídeo (não um timer separado).
-const SEGUNDOS_POR_SAUDACAO = 1.6;
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const Home = () => {
@@ -30,12 +27,13 @@ const Home = () => {
   const dataCount = catalog.filter((p) => inCategory(p, "data")).length;
   const aiCount = catalog.filter((p) => inCategory(p, "ai")).length;
 
-  // chamado a cada frame do vídeo do Hero: troca o texto de saudação de acordo
-  // com o instante real da fala, não um timer solto.
-  const aoAvancarVideoHero = (segundos: number) => {
-    const i = Math.min(greetings.length - 1, Math.floor(segundos / SEGUNDOS_POR_SAUDACAO));
-    setGreetingIndex((atual) => (atual === i ? atual : i));
-  };
+  // por enquanto não tem vídeo do M.A.X. no Hero: a saudação cicla sozinha.
+  useEffect(() => {
+    const id = setInterval(() => {
+      setGreetingIndex((i) => (i + 1) % greetings.length);
+    }, 2200);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <main>
@@ -44,7 +42,7 @@ const Home = () => {
         {/* Mobile: holograma do M.A.X. flutuando (sem moldura), no topo */}
         <div className="absolute inset-0 lg:hidden pointer-events-none">
           <div className="absolute inset-x-0 top-0 flex justify-center pt-20">
-            <MaxHologramaHero className="w-[80%] max-w-xs aspect-[3/4]" videoSrc="/max/hero.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
+            <MaxHologramaHero className="w-[80%] max-w-xs aspect-[3/4]" />
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-transparent" style={{ backgroundSize: '100% 70%', backgroundPosition: 'bottom', backgroundRepeat: 'no-repeat' }} />
         </div>
@@ -104,7 +102,7 @@ const Home = () => {
             className="relative hidden lg:block"
           >
             {/* Holograma do M.A.X. flutuando, sem moldura nem fundo quadrado */}
-            <MaxHologramaHero className="aspect-[3/4] max-w-md ml-auto" videoSrc="/max/hero.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
+            <MaxHologramaHero className="aspect-[3/4] max-w-md ml-auto" />
           </motion.div>
         </div>
 
