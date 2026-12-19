@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MaxHologram, type MaoViva } from "./MaxHologram";
 import { MaxAura } from "./MaxAura";
+import { analyzeFreightsWithAgent, type AgentActionLog } from "@/services/agentService";
+import { mockFreights } from "@/data/freightData";
 
 /** As 4 poses do memoji (as mesmas da Hero), cada uma com fundo cinza limpo. */
 export interface PosesMax {
@@ -58,20 +60,15 @@ const FALAS = [
   "E quantas pessoas visitaram meu portfólio hoje?",
   "Essa eu faço sozinho: vou ver se alguma credencial sua vazou.",
 ];
-/** Dados de demonstração (não são reais). */
-const FRETES = [
-  { rota: "Salvador → Feira de Santana", risco: 18 },
-  { rota: "Salvador → Vitória da Conquista", risco: 72 },
-  { rota: "Camaçari → Ilhéus", risco: 46 },
-  { rota: "Simões Filho → Juazeiro", risco: 12 },
-];
-const FONTES = [
-  { nome: "LinkedIn", n: 54 },
-  { nome: "Instagram", n: 38 },
-  { nome: "Direto", n: 22 },
-  { nome: "Google", n: 14 },
-];
-const TOTAL_VISITAS = FONTES.reduce((a, f) => a + f.n, 0); // 128
+/** Rotas do mock do FreteAI (dados públicos, mesmo dataset do dashboard) usadas na análise real. */
+const FRETE_POR_CODIGO = new Map(mockFreights.map((f) => [f.code, f]));
+const FRETE_EXEMPLO_OK = mockFreights[0]; // sem incidentes, entra na lista pra dar contraste
+const labelFrete = (code: string) => {
+  const f = FRETE_POR_CODIGO.get(code);
+  return f ? `${f.origin.split(",")[0]} → ${f.destination.split(",")[0]}` : code;
+};
+interface FreteResultado { total: number; logs: AgentActionLog[] }
+interface VisitasResultado { total: number; origens: { nome: string; n: number }[] }
 
 const ETAPAS = [
   ["Lendo as entregas de hoje", "Calculando o risco de atraso", "Avisando o gestor no Telegram"],
@@ -88,31 +85,45 @@ const CHECAGENS = [
 /** Saída que o agente "digita" no painel de código (segmentos já classificados por cor). */
 type Cor = "p" | "k" | "s" | "n";
 type Linhas = [string, Cor][][];
-const CODIGOS: Linhas[] = [
-  [
-    [["{", "p"]],
-    [["  ", "p"], ['"analisados"', "k"], [": ", "p"], ["4", "n"], [",", "p"]],
-    [["  ", "p"], ['"em_risco"', "k"], [": ", "p"], ["2", "n"], [",", "p"]],
-    [["  ", "p"], ['"maior_risco"', "k"], [": ", "p"], ['"72%"', "s"], [",", "p"]],
-    [["  ", "p"], ['"gestor_avisado"', "k"], [": ", "p"], ["true", "n"]],
-    [["}", "p"]],
-  ],
-  [
-    [["{", "p"]],
-    [["  ", "p"], ['"visitas_hoje"', "k"], [": ", "p"], ["128", "n"], [",", "p"]],
-    [["  ", "p"], ['"origem_principal"', "k"], [": ", "p"], ['"LinkedIn"', "s"], [",", "p"]],
-    [["  ", "p"], ['"pico"', "k"], [": ", "p"], ['"14h"', "s"]],
-    [["}", "p"]],
-  ],
-  [
-    [["{", "p"]],
-    [["  ", "p"], ['"email"', "k"], [": ", "p"], ['"sem vazamentos"', "s"], [",", "p"]],
-    [["  ", "p"], ['"senhas_expostas"', "k"], [": ", "p"], ["0", "n"], [",", "p"]],
-    [["  ", "p"], ['"chaves_expostas"', "k"], [": ", "p"], ["0", "n"], [",", "p"]],
-    [["  ", "p"], ['"risco"', "k"], [": ", "p"], ['"baixo"', "s"]],
-    [["}", "p"]],
-  ],
+/** Painel 3 (vazamentos) segue fixo até termos uma chave real pra checar; 1 e 2 são montados em runtime. */
+const CODIGO_VAZAMENTOS: Linhas = [
+  [["{", "p"]],
+  [["  ", "p"], ['"email"', "k"], [": ", "p"], ['"exemplo"', "s"], [",", "p"]],
+  [["  ", "p"], ['"senhas_expostas"', "k"], [": ", "p"], ["0", "n"], [",", "p"]],
+  [["  ", "p"], ['"chaves_expostas"', "k"], [": ", "p"], ["0", "n"], [",", "p"]],
+  [["  ", "p"], ['"risco"', "k"], [": ", "p"], ['"baixo"', "s"]],
+  [["}", "p"]],
 ];
+const ORDEM_RISCO: Record<AgentActionLog["riskLevel"], number> = { baixo: 0, medio: 1, alto: 2, critico: 3 };
+/** JSON real do agente de fretes: conta os fretes de verdade e o maior risco de verdade. */
+function jsonFretes(dados: FreteResultado | null): Linhas {
+  const total = dados?.total ?? mockFreights.length;
+  const logs = dados?.logs ?? [];
+  const maior = logs.reduce<AgentActionLog["riskLevel"] | null>(
+    (acc, l) => (!acc || ORDEM_RISCO[l.riskLevel] > ORDEM_RISCO[acc] ? l.riskLevel : acc),
+    null,
+  );
+  return [
+    [["{", "p"]],
+    [["  ", "p"], ['"analisados"', "k"], [": ", "p"], [String(total), "n"], [",", "p"]],
+    [["  ", "p"], ['"em_risco"', "k"], [": ", "p"], [String(logs.length), "n"], [",", "p"]],
+    [["  ", "p"], ['"maior_risco"', "k"], [": ", "p"], [`"${maior ?? "baixo"}"`, "s"], [",", "p"]],
+    [["  ", "p"], ['"fonte"', "k"], [": ", "p"], ['"agente real do FreteAI"', "s"]],
+    [["}", "p"]],
+  ];
+}
+/** JSON real das visitas: vem do Supabase (agregado, sem dado individual). */
+function jsonVisitas(dados: VisitasResultado | null): Linhas {
+  const total = dados?.total ?? 0;
+  const principal = dados?.origens?.[0]?.nome ?? "Direto";
+  return [
+    [["{", "p"]],
+    [["  ", "p"], ['"visitas_hoje"', "k"], [": ", "p"], [String(total), "n"], [",", "p"]],
+    [["  ", "p"], ['"origem_principal"', "k"], [": ", "p"], [`"${principal}"`, "s"], [",", "p"]],
+    [["  ", "p"], ['"fonte"', "k"], [": ", "p"], ['"Supabase, agregado"', "s"]],
+    [["}", "p"]],
+  ];
+}
 const NOME_JSON = ["saida_agente.json", "saida_agente.json", "saida_max.json"];
 const COR: Record<Cor, string> = { p: "rgba(255,255,255,.55)", k: "#8fd0ff", s: "#6ee7b7", n: "#fdba74" };
 const totalChars = (l: Linhas) => l.flat().reduce((a, [txt]) => a + txt.length, 0);
@@ -223,6 +234,21 @@ export function CenaMaxTrabalhando({ poses, className = "", tempoFixo }: Props) 
   );
   const congelado = tempoFixo !== undefined || reduzido;
   const tCongelado = tempoFixo ?? 10.0; // sem movimento: primeira resposta na tela
+
+  /* ---- dados reais: frete (agente do FreteAI) e visitas (Supabase, agregado) ---- */
+  const [frete, setFrete] = useState<FreteResultado | null>(null);
+  const [visitas, setVisitas] = useState<VisitasResultado | null>(null);
+  useEffect(() => {
+    let ativo = true;
+    analyzeFreightsWithAgent(mockFreights)
+      .then((r) => { if (ativo) setFrete({ total: mockFreights.length, logs: r.logs }); })
+      .catch(() => { if (ativo) setFrete({ total: mockFreights.length, logs: [] }); });
+    fetch("/api/visitas/resumo")
+      .then((r) => r.json())
+      .then((d) => { if (ativo) setVisitas({ total: Number(d?.visitas) || 0, origens: Array.isArray(d?.origens) ? d.origens : [] }); })
+      .catch(() => { if (ativo) setVisitas({ total: 0, origens: [] }); });
+    return () => { ativo = false; };
+  }, []);
 
   useEffect(() => {
     const el = raizRef.current;
@@ -357,8 +383,8 @@ export function CenaMaxTrabalhando({ poses, className = "", tempoFixo }: Props) 
               <div style={{ position: "relative", flex: 1 }}>
                 {[0, 1, 2].map((i) => (
                   <div key={i} style={{ position: "absolute", inset: 0, opacity: ato === i ? 1 : 0, transition: "opacity .55s ease" }}>
-                    {i === 0 && <CorpoFretes c={c} concluido={concluidoAto[0]} />}
-                    {i === 1 && <CorpoVisitas c={c} concluido={concluidoAto[1]} />}
+                    {i === 0 && <CorpoFretes c={c} concluido={concluidoAto[0]} dados={frete} />}
+                    {i === 1 && <CorpoVisitas c={c} concluido={concluidoAto[1]} dados={visitas} />}
                     {i === 2 && <CorpoVazamentos c={c} concluido={concluidoAto[2]} />}
                   </div>
                 ))}
@@ -367,7 +393,12 @@ export function CenaMaxTrabalhando({ poses, className = "", tempoFixo }: Props) 
                 <div style={{ width: 268, margin: "22px 22px 22px 0", borderRadius: 20, background: "linear-gradient(160deg, rgba(10,30,70,.88), rgba(6,48,106,.80))", boxShadow: "inset 0 1px 0 rgba(180,220,255,.35), 0 0 0 1px rgba(90,200,250,.35)", padding: "18px 18px", boxSizing: "border-box", opacity: codigoVisivel ? 1 : 0.35, transition: "opacity .5s", textShadow: "0 0 10px rgba(143,227,255,.45)" }}>
                   <div style={{ fontSize: 12.5, color: "rgba(190,230,255,.72)", marginBottom: 10, fontFamily: MONO }}>{NOME_JSON[ato]}</div>
                   <pre style={{ margin: 0, fontFamily: MONO, fontSize: 12.5, lineHeight: 1.55, color: "#f2f6ff" }}>
-                    {codigoVisivel && <Digitado codigo={CODIGOS[ato]} quantos={Math.floor(limitar((c - T_CODIGO[ato]) * CPS, 0, 400))} />}
+                    {codigoVisivel && (
+                      <Digitado
+                        codigo={ato === 0 ? jsonFretes(frete) : ato === 1 ? jsonVisitas(visitas) : CODIGO_VAZAMENTOS}
+                        quantos={Math.floor(limitar((c - T_CODIGO[ato]) * CPS, 0, 400))}
+                      />
+                    )}
                   </pre>
                 </div>
               )}
@@ -453,13 +484,25 @@ const ICONE_ESCUDO = (
 
 const indiceEtapa = (c: number, a: { etapas: number[] }) => (c < a.etapas[0] ? -1 : c < a.etapas[1] ? 0 : c < a.etapas[2] ? 1 : 2);
 
-/** Tarefa 1: o agente do FreteAI aponta os fretes com risco de atraso e avisa o gestor. */
-function CorpoFretes({ c, concluido }: { c: number; concluido: boolean }) {
+/** Tarefa 1: o agente do FreteAI aponta os fretes com risco de atraso (análise real, mesma rota de api/frete/analisar). */
+function CorpoFretes({ c, concluido, dados }: { c: number; concluido: boolean; dados: FreteResultado | null }) {
   const a = ATOS[0];
   const etapa = indiceEtapa(c, a);
   const ativo = c >= a.ini && c < a.fim;
-  const emRisco = FRETES.filter((f) => f.risco >= 40).length;
+  const logs = dados?.logs ?? [];
+  const emRisco = logs.length;
   const numero = c < a.etapas[1] ? 0 : c < a.etapas[2] ? Math.min(emRisco, Math.round((emRisco + 0.4) * suaviza((c - a.etapas[1]) / 1.4))) : emRisco;
+  const LARGURA: Record<AgentActionLog["riskLevel"], number> = { baixo: 16, medio: 48, alto: 75, critico: 92 };
+  const linhas = [
+    ...logs.map((l) => ({
+      codigo: l.freightCode,
+      rota: labelFrete(l.freightCode),
+      tom: l.riskLevel === "medio" ? ATENCAO : l.riskLevel === "baixo" ? OK : RISCO,
+      rotulo: l.riskLevel === "baixo" ? "No prazo" : l.riskLevel === "medio" ? "Atenção" : "Risco",
+      largura: LARGURA[l.riskLevel],
+    })),
+    { codigo: FRETE_EXEMPLO_OK.code, rota: labelFrete(FRETE_EXEMPLO_OK.code), tom: OK, rotulo: "No prazo", largura: 14 },
+  ].slice(0, 4);
   return (
     <div style={{ padding: "26px 38px 30px", height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
       <CabecalhoCard
@@ -471,42 +514,42 @@ function CorpoFretes({ c, concluido }: { c: number; concluido: boolean }) {
         <div style={{ fontSize: 16.5, color: MUDO, paddingBottom: 6, lineHeight: 1.2 }}>fretes com risco<br />de atraso hoje</div>
       </div>
       <div style={{ marginTop: 12, borderTop: `1px solid ${LINHA}` }}>
-        {FRETES.map((f, i) => {
+        {linhas.map((f, i) => {
           const aparece = c >= a.etapas[2] - 0.8 + 0.25 * i;
-          const tom = f.risco >= 60 ? RISCO : f.risco >= 30 ? ATENCAO : OK;
-          const rotulo = f.risco >= 60 ? "Risco" : f.risco >= 30 ? "Atenção" : "No prazo";
           return (
-            <div key={f.rota} style={{ display: "flex", alignItems: "center", gap: 12, height: 50, borderBottom: `1px solid ${LINHA}` }}>
+            <div key={f.codigo} style={{ display: "flex", alignItems: "center", gap: 12, height: 50, borderBottom: `1px solid ${LINHA}` }}>
               <span style={{ flex: 1, minWidth: 0, lineHeight: 1.25 }}>
                 <span style={{ display: "block", fontSize: 15, fontWeight: 500, color: TINTA, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.rota}</span>
                 <span style={{ display: "block", height: 4, marginTop: 6, borderRadius: 99, background: GELO, overflow: "hidden" }}>
-                  <span style={{ display: "block", height: "100%", width: aparece ? `${f.risco}%` : "0%", borderRadius: 99, background: tom.ponto, transition: "width .8s cubic-bezier(.16,1,.3,1)" }} />
+                  <span style={{ display: "block", height: "100%", width: aparece ? `${f.largura}%` : "0%", borderRadius: 99, background: f.tom.ponto, transition: "width .8s cubic-bezier(.16,1,.3,1)" }} />
                 </span>
               </span>
-              <span style={{ width: 82, textAlign: "center", fontSize: 13, fontWeight: 600, padding: "5px 0", borderRadius: 99, background: aparece ? tom.bg : GELO, color: aparece ? tom.txt : MUDO, transition: "all .4s" }}>{aparece ? rotulo : "·"}</span>
+              <span style={{ width: 82, textAlign: "center", fontSize: 13, fontWeight: 600, padding: "5px 0", borderRadius: 99, background: aparece ? f.tom.bg : GELO, color: aparece ? f.tom.txt : MUDO, transition: "all .4s" }}>{aparece ? f.rotulo : "·"}</span>
             </div>
           );
         })}
       </div>
       <RodapeProgresso
         progresso={limitar((c - a.ini) / (a.fim - a.ini))} concluido={concluido}
-        texto={concluido ? "2 fretes pedem atenção. O gestor foi avisado no Telegram." : ativo && etapa >= 0 ? `Etapa ${etapa + 1} de 3: ${ETAPAS[0][etapa]}` : "Esperando o pedido do M.A.X"}
+        texto={concluido ? `${emRisco} ${emRisco === 1 ? "frete pede" : "fretes pedem"} atenção, segundo o agente real do FreteAI.` : ativo && etapa >= 0 ? `Etapa ${etapa + 1} de 3: ${ETAPAS[0][etapa]}` : "Esperando o pedido do M.A.X"}
       />
     </div>
   );
 }
 
-/** Tarefa 2: o agente conta quantas pessoas entraram no portfólio. */
-function CorpoVisitas({ c, concluido }: { c: number; concluido: boolean }) {
+/** Tarefa 2: o agente conta quantas pessoas entraram no portfólio hoje (Supabase, só agregado). */
+function CorpoVisitas({ c, concluido, dados }: { c: number; concluido: boolean; dados: VisitasResultado | null }) {
   const a = ATOS[1];
   const etapa = indiceEtapa(c, a);
-  const numero = c < a.etapas[1] ? 0 : c < a.etapas[2] ? Math.round(TOTAL_VISITAS * suaviza((c - a.etapas[1]) / (a.etapas[2] - a.etapas[1]))) : TOTAL_VISITAS;
+  const total = dados?.total ?? 0;
+  const origens = dados?.origens?.length ? dados.origens : [{ nome: "Direto", n: 0 }];
+  const numero = c < a.etapas[1] ? 0 : c < a.etapas[2] ? Math.round(total * suaviza((c - a.etapas[1]) / (a.etapas[2] - a.etapas[1]))) : total;
   const ativo = c >= a.ini && c < a.fim;
-  const maior = Math.max(...FONTES.map((f) => f.n));
+  const maior = Math.max(1, ...origens.map((f) => f.n));
   return (
     <div style={{ padding: "26px 38px 30px", height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
       <CabecalhoCard
-        titulo="Agente do portfólio" sub="EspIAn, visitantes" icone={ICONE_ROBO}
+        titulo="Agente do portfólio" sub="M.A.X, visitantes de hoje" icone={ICONE_ROBO}
         estado={c < a.ini ? "Esperando" : concluido ? "Concluído" : "Contando"} tom={c < a.ini ? "espera" : concluido ? "ok" : "ativo"}
       />
       <div style={{ display: "flex", alignItems: "flex-end", gap: 14, marginTop: 14 }}>
@@ -514,11 +557,11 @@ function CorpoVisitas({ c, concluido }: { c: number; concluido: boolean }) {
         <div style={{ fontSize: 16.5, color: MUDO, paddingBottom: 6, lineHeight: 1.2 }}>pessoas entraram<br />no portfólio hoje</div>
       </div>
       <div style={{ marginTop: 12, borderTop: `1px solid ${LINHA}` }}>
-        {FONTES.map((f, i) => {
+        {origens.slice(0, 4).map((f, i) => {
           const aparece = c >= a.etapas[2] + 0.2 * i;
           return (
             <div key={f.nome} style={{ display: "flex", alignItems: "center", gap: 14, height: 50, borderBottom: `1px solid ${LINHA}` }}>
-              <span style={{ width: 84, fontSize: 15.5, fontWeight: 500, color: TINTA }}>{f.nome}</span>
+              <span style={{ width: 84, fontSize: 15.5, fontWeight: 500, color: TINTA, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.nome}</span>
               <span style={{ flex: 1, height: 6, borderRadius: 99, background: GELO, overflow: "hidden" }}>
                 <span style={{ display: "block", height: "100%", width: aparece ? `${(f.n / maior) * 100}%` : "0%", borderRadius: 99, background: `linear-gradient(90deg, ${AZUL}, ${AZUL_CLARO})`, transition: "width .8s cubic-bezier(.16,1,.3,1)" }} />
               </span>
@@ -529,7 +572,7 @@ function CorpoVisitas({ c, concluido }: { c: number; concluido: boolean }) {
       </div>
       <RodapeProgresso
         progresso={limitar((c - a.ini) / (a.fim - a.ini))} concluido={concluido}
-        texto={concluido ? "128 pessoas, a maioria veio do LinkedIn." : ativo && etapa >= 0 ? `Etapa ${etapa + 1} de 3: ${ETAPAS[1][etapa]}` : "Esperando o pedido do M.A.X"}
+        texto={concluido ? `${total} ${total === 1 ? "pessoa entrou" : "pessoas entraram"}${origens[0]?.n ? `, a maioria veio de ${origens[0].nome}` : ""}.` : ativo && etapa >= 0 ? `Etapa ${etapa + 1} de 3: ${ETAPAS[1][etapa]}` : "Esperando o pedido do M.A.X"}
       />
     </div>
   );
@@ -543,7 +586,7 @@ function CorpoVazamentos({ c, concluido }: { c: number; concluido: boolean }) {
   return (
     <div style={{ padding: "26px 38px 30px", height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
       <CabecalhoCard
-        titulo="Vazamentos" sub="M.A.X, seus dados" icone={ICONE_ESCUDO}
+        titulo="Vazamentos" sub="M.A.X, dados de exemplo" icone={ICONE_ESCUDO}
         estado={c < a.ini ? "Esperando" : concluido ? "Seguro" : "Verificando"} tom={c < a.ini ? "espera" : concluido ? "ok" : "ativo"}
       />
       <div style={{ marginTop: 18, borderTop: `1px solid ${LINHA}` }}>
@@ -580,7 +623,7 @@ function CorpoVazamentos({ c, concluido }: { c: number; concluido: boolean }) {
       </div>
       <RodapeProgresso
         progresso={limitar((c - a.ini) / (a.fim - a.ini))} concluido={concluido}
-        texto={concluido ? "Nenhum vazamento encontrado. Seus dados estão seguros." : ativo && etapa >= 0 ? `Etapa ${etapa + 1} de 3: ${ETAPAS[2][etapa]}` : "Pronto pra verificar"}
+        texto={concluido ? "Nenhum vazamento nos dados de exemplo (em breve, checagem real)." : ativo && etapa >= 0 ? `Etapa ${etapa + 1} de 3: ${ETAPAS[2][etapa]}` : "Pronto pra verificar"}
       />
     </div>
   );
