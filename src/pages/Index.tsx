@@ -6,6 +6,7 @@ import heroPortrait1 from "@/assets/optimized/hero-memoji.webp";
 import heroPortrait2 from "@/assets/optimized/hero-memoji-2.webp";
 import heroPortrait3 from "@/assets/optimized/hero-memoji-3.webp";
 import heroPortrait4 from "@/assets/optimized/hero-memoji-4.webp";
+import { MaxHologramaHero } from "@/components/max-holograma/MaxHologramaHero";
 import WavyDivider from "@/components/WavyDivider";
 import Footer from "@/components/Footer";
 import { inCategory } from "@/data/projects";
@@ -17,6 +18,8 @@ import { ViewToggle, ProjectList, type ViewMode } from "@/components/ProjectView
 type Filter = "all" | "development" | "data" | "ai";
 
 const greetings = ["Hello", "Hola", "Bonjour", "Olá", "やあ"];
+// 4 memojis do Weliton (fundo cinza limpo) que viram holograma e ciclam
+// junto com as saudações.
 const heroPortraits = [heroPortrait1, heroPortrait2, heroPortrait3, heroPortrait4];
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -44,19 +47,11 @@ const Home = () => {
     <main>
       {/* Hero */}
       <section className="min-h-[100svh] relative flex flex-col justify-end lg:justify-center section-light overflow-hidden">
-        <div className="absolute inset-0 lg:hidden">
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={portraitIndex}
-              initial={{ opacity: 0, scale: 1.05 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-              src={heroPortraits[portraitIndex]}
-              alt="Weliton Dev"
-              className="w-full h-full object-cover object-top"
-            />
-          </AnimatePresence>
+        {/* Mobile: holograma do M.A.X. flutuando (sem moldura), no topo */}
+        <div className="absolute inset-0 lg:hidden pointer-events-none">
+          <div className="absolute inset-x-0 top-0 flex justify-center pt-20">
+            <MaxHologramaHero className="w-[80%] max-w-xs aspect-[3/4]" imagens={heroPortraits} indice={portraitIndex} />
+          </div>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-transparent" style={{ backgroundSize: '100% 70%', backgroundPosition: 'bottom', backgroundRepeat: 'no-repeat' }} />
         </div>
 
@@ -114,25 +109,8 @@ const Home = () => {
             transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="relative hidden lg:block"
           >
-            <div className="relative rounded-[32px] overflow-hidden aspect-[3/4] max-w-md ml-auto shadow-[0_40px_80px_-30px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={portraitIndex}
-                  initial={{ opacity: 0, scale: 1.08, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, scale: 0.95, filter: "blur(12px)" }}
-                  transition={{
-                    duration: 0.9,
-                    ease: [0.16, 1, 0.3, 1],
-                    opacity: { duration: 0.6 },
-                    scale: { duration: 1.1 },
-                  }}
-                  src={heroPortraits[portraitIndex]}
-                  alt="Weliton Dev"
-                  className="w-full h-full object-cover"
-                />
-              </AnimatePresence>
-            </div>
+            {/* Holograma do M.A.X. flutuando, sem moldura nem fundo quadrado */}
+            <MaxHologramaHero className="aspect-[3/4] max-w-md ml-auto" imagens={heroPortraits} indice={portraitIndex} />
           </motion.div>
         </div>
 
