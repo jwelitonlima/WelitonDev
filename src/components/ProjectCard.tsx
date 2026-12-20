@@ -38,6 +38,10 @@ const CardMedia = ({ project }: { project: Project }) => {
     return <PhoneFrame videoUrl={project.videoUrl} className="h-[92%]" />;
   }
 
+  if (project.deviceType === "mobile" && project.telas?.length) {
+    return <PhoneFrame telas={project.telas} alt={`Telas do ${project.title.split(": ")[0]}`} className="h-[92%]" />;
+  }
+
   return (
     <img
       src={project.image}

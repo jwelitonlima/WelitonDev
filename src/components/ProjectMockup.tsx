@@ -37,6 +37,20 @@ export const ProjectMockup = ({ project, isDetail = false }: ProjectMockupProps)
     );
   }
 
+  // 2b. Celular sem vídeo (e.AI Barbeiro): mesma moldura, com as capturas de tela alternando
+  if (project.deviceType === "mobile" && project.telas?.length) {
+    return (
+      <div className="w-full h-full flex items-center justify-center py-4">
+        <PhoneFrame
+          telas={project.telas}
+          alt={`Telas do ${project.title.split(": ")[0]}`}
+          isDetail={isDetail}
+          className={isDetail ? "h-[640px] max-h-[70vh]" : "h-full max-h-[640px]"}
+        />
+      </div>
+    );
+  }
+
   // 3. Delivery Insights (Vídeo Desktop)
   if (isDesktop && project.videoUrl) {
     return (

@@ -63,7 +63,7 @@ export function resumoPeriodo(rows: StatRow[], dias: unknown, now: number) {
 }
 
 // Nome amigável de uma página do portfólio ("/" → "Home"). Usado no painel e no agente.
-const NOMES_PROJETO: Record<string, string> = { "espian": "M.A.X.", "frete-ai": "FreteAI", "interamed": "InteraMed", "delivery-insights": "Delivery Insights" };
+const NOMES_PROJETO: Record<string, string> = { "espian": "EspIAn", "max": "M.A.X.", "frete-ai": "FreteAI", "interamed": "InteraMed", "delivery-insights": "Delivery Insights" };
 export function nomePagina(path: string | null | undefined): string {
   const p = (path ?? "").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
   const fixos: Record<string, string> = { "/": "Home", "/projetos": "Projetos", "/work": "Projetos", "/sobre": "Sobre", "/about": "Sobre", "/contato": "Contato", "/contact": "Contato", "/admin": "Painel admin" };

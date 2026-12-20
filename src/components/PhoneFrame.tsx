@@ -1,5 +1,12 @@
+import { useEffect, useState } from "react";
+
 interface PhoneFrameProps {
-  videoUrl: string;
+  /** Vídeo da tela. Se faltar, use `telas`. */
+  videoUrl?: string;
+  /** Capturas de tela (retrato). Com mais de uma, alternam sozinhas com transição suave. */
+  telas?: string[];
+  /** Texto alternativo das capturas (acessibilidade). */
+  alt?: string;
   isDetail?: boolean;
   showIsland?: boolean;
   className?: string;
@@ -10,12 +17,26 @@ interface PhoneFrameProps {
  * Tudo em % da largura: escala igual no card e na página de detalhe.
  * Proporção 1179x2556 (9:19.5). Raio externo ~15.5% da largura, bezel ~3%.
  */
+const SEGUNDOS_POR_TELA = 3.5;
+
 export const PhoneFrame = ({
   videoUrl,
+  telas = [],
+  alt = "",
   isDetail = false,
   showIsland = true,
   className = "",
 }: PhoneFrameProps) => {
+  const [telaAtual, setTelaAtual] = useState(0);
+
+  // Troca de tela automática. Com "reduzir movimento" ligado, fica parada na primeira.
+  useEffect(() => {
+    if (videoUrl || telas.length < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setTelaAtual((i) => (i + 1) % telas.length), SEGUNDOS_POR_TELA * 1000);
+    return () => window.clearInterval(id);
+  }, [videoUrl, telas.length]);
+
   return (
     <div className={`relative aspect-[9/19.5] ${className}`}>
       {/* Botões laterais (ficam atrás da moldura) */}
@@ -39,15 +60,29 @@ export const PhoneFrame = ({
           className="relative w-full h-full bg-black overflow-hidden"
           style={{ borderRadius: "13.3% / 5.9%" }}
         >
-          <video
-            src={videoUrl}
-            autoPlay
-            muted={!isDetail}
-            loop
-            controls={isDetail}
-            playsInline
-            className="w-full h-full object-cover"
-          />
+          {videoUrl ? (
+            <video
+              src={videoUrl}
+              autoPlay
+              muted={!isDetail}
+              loop
+              controls={isDetail}
+              playsInline
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            telas.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt={i === telaAtual ? alt : ""}
+                aria-hidden={i !== telaAtual}
+                loading="lazy"
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-700 ${i === telaAtual ? "opacity-100" : "opacity-0"}`}
+              />
+            ))
+          )}
 
           {/* Dynamic Island */}
           {showIsland && (

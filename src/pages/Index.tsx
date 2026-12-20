@@ -6,7 +6,8 @@ import { MAX_HERO } from "@/components/max-holograma/assets";
 import WavyDivider from "@/components/WavyDivider";
 import Footer from "@/components/Footer";
 import { inCategory } from "@/data/projects";
-import { catalog, ESPIAN_SLUG } from "@/data/espian-project";
+import { catalog, ESPIAN_SLUG, MAX_SLUG } from "@/data/espian-project";
+import { MaxCardPreview } from "@/components/max-holograma/MaxCardPreview";
 import { ProjectMockup } from "@/components/ProjectMockup";
 import { EspianCardPreview } from "@/components/espian/EspianCardPreview";
 import { ViewToggle, ProjectList, type ViewMode } from "@/components/ProjectViews";
@@ -26,7 +27,7 @@ const Home = () => {
   const [filter, setFilter] = useState<Filter>("all");
   const [view, setView] = useState<ViewMode>("grid");
 
-  // `catalog` = M.A.X. + seus projetos (src/data/espian-project.ts)
+  // `catalog` = M.A.X. + EspIAn + seus projetos (src/data/espian-project.ts)
   const filtered = filter === "all" ? catalog : catalog.filter((p) => inCategory(p, filter));
   const devCount = catalog.filter((p) => inCategory(p, "development")).length;
   const dataCount = catalog.filter((p) => inCategory(p, "data")).length;
@@ -197,7 +198,9 @@ const Home = () => {
                     )}
 
                     <div className="w-full h-full flex items-center justify-center">
-                       {project.slug === ESPIAN_SLUG ? (
+                       {project.slug === MAX_SLUG ? (
+                         <MaxCardPreview />
+                       ) : project.slug === ESPIAN_SLUG ? (
                          <EspianCardPreview />
                        ) : (
                          <ProjectMockup project={project} isDetail={false} />

@@ -15,6 +15,8 @@ import maisonCherieMockup1 from "@/assets/maison-cherie-mockup-1.png";
 import siteAdrianVideo from "@/assets/optimized/site-adrian-video-web.mp4";
 import maisonCherieVideo from "@/assets/optimized/maison-cherie-video-web.mp4";
 import projectBarbeiro from "@/assets/eai-barbeiro.jpg";
+import barbeiroTelaAgenda from "@/assets/optimized/eai-barbeiro-tela-agenda.webp";
+import barbeiroTelaCaixa from "@/assets/optimized/eai-barbeiro-tela-caixa.webp";
 
 const projectInteraMed = mockup1;
 
@@ -42,6 +44,8 @@ export interface Project {
   repoUrl?: string;
   gallery?: string[];
   videoUrl?: string;
+  /** Capturas de tela em retrato, mostradas dentro da moldura de celular quando não há vídeo. */
+  telas?: string[];
   deviceType?: "mobile" | "desktop";
 }
 
@@ -166,6 +170,7 @@ export const allProjects: Project[] = [
     solution: "O barbeiro divulga um link e o cliente escolhe serviço, dia e hora livre em poucos toques. Não dá para marcar dois clientes no mesmo horário com o mesmo barbeiro. No celular, ele vê a agenda do dia, o histórico de cada cliente, o cartão de fidelidade e quanto sobrou no mês.",
     technologies: [],
     result: "Agendamento e painel prontos, em fase de teste antes do lançamento. As telas mostram uma barbearia de exemplo.",
+    telas: [barbeiroTelaAgenda, barbeiroTelaCaixa],
     deviceType: "mobile",
   },
 ];

@@ -14,6 +14,7 @@ const Work = lazy(() => import("./pages/Work"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
+const Max = lazy(() => import("./pages/Max")); // página dedicada do M.A.X.
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Cookies = lazy(() => import("./pages/Cookies"));
@@ -57,6 +58,10 @@ const AppContent = () => {
 
           {/* Rotas traduzidas */}
           <Route path="/projetos" element={<Work />} />
+          {/* M.A.X.: página dedicada (o card do catálogo aponta para /projetos/max) */}
+          <Route path="/max" element={<Max />} />
+          <Route path="/projetos/max" element={<Max />} />
+          <Route path="/project/max" element={<Max />} />
           <Route path="/projetos/:slug" element={<ProjectDetail />} />
           {/* App do InteraMed dentro do portfólio (a página do projeto abre isto num quadro de celular) */}
           <Route path="/projetos/interamed/app/*" element={<InteraMedApp />} />

@@ -18,7 +18,7 @@ export function EspianCardPreview() {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-        <span style={{ fontSize: 12, fontWeight: 600 }}><Emoji char="🕵️" /> M.A.X.</span>
+        <span style={{ fontSize: 12, fontWeight: 600 }}><Emoji char="🕵️" /> EspIAn</span>
         <span style={{ fontSize: 9, letterSpacing: ".05em", textTransform: "uppercase", padding: "2px 7px", borderRadius: 999, color: "#ffd9c9", background: "rgba(217,89,38,.18)", border: "1px solid rgba(217,89,38,.45)" }}>
           Demo
         </span>

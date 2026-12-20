@@ -6,8 +6,10 @@ import TransitionLink from "@/components/TransitionLink";
 import WavyDivider from "@/components/WavyDivider";
 import Footer from "@/components/Footer";
 import { inCategory, type Project } from "@/data/projects";
-import { catalog, ESPIAN_SLUG } from "@/data/espian-project";
+import { catalog, ESPIAN_SLUG, MAX_SLUG } from "@/data/espian-project";
 import { EspianCardPreview } from "@/components/espian/EspianCardPreview";
+import { MaxCardPreview } from "@/components/max-holograma/MaxCardPreview";
+import { PhoneFrame } from "@/components/PhoneFrame";
 
 type Filter = "all" | "development" | "data" | "ai";
 
@@ -15,7 +17,9 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 // Função que renderiza o Mockup no Card
 const renderCardMedia = (project: Project) => {
-  // M.A.X.: miniatura do painel (sem vídeo) — a demonstração interativa fica na página do projeto
+  // M.A.X.: o avatar (o card abre a página dedicada do assistente)
+  if (project.slug === MAX_SLUG) return <MaxCardPreview />;
+  // EspIAn: miniatura do painel (sem vídeo). A demonstração interativa fica na página do projeto
   if (project.slug === ESPIAN_SLUG) return <EspianCardPreview />;
 
   const isDesktop = project.deviceType === "desktop";
@@ -48,6 +52,11 @@ const renderCardMedia = (project: Project) => {
         </div>
       );
     }
+  }
+
+  // Celular sem vídeo (e.AI Barbeiro): mesma moldura dos demais, com as capturas de tela alternando
+  if (!isDesktop && project.telas?.length) {
+    return <PhoneFrame telas={project.telas} alt={`Telas do ${project.title.split(": ")[0]}`} className="h-[85%]" />;
   }
 
   // Fallback para Imagem (se não tiver vídeo)
@@ -105,7 +114,7 @@ const WorkPage = () => {
           {/* Mobile: always card view */}
           <div className={`${viewMode === "grid" ? "flex" : "hidden"} sm:hidden flex-col gap-8`}>
             {filtered.map((project, i) => (
-              <TransitionLink key={project.slug} to={`/project/${project.slug}`}>
+              <TransitionLink key={project.slug} to={`/projetos/${project.slug}`}>
                 <motion.div
                   initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -151,7 +160,7 @@ const WorkPage = () => {
             ) : (
               <div className="grid sm:grid-cols-2 gap-8 lg:gap-12">
                 {filtered.map((project, i) => (
-                  <TransitionLink key={project.slug} to={`/project/${project.slug}`}>
+                  <TransitionLink key={project.slug} to={`/projetos/${project.slug}`}>
                     <motion.div
                       initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
                       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
