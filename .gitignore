@@ -40,3 +40,6 @@ docs-internos/
 *.exe
 
 *.exe
+
+# Backups locais (nunca versionar)
+*.tar.gz
