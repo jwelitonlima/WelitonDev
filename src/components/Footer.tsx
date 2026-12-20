@@ -78,18 +78,18 @@ const Footer = ({ variant = "dark" }: { variant?: "dark" | "light" }) => {
           </div>
         </div>
 
-        {/* Links legais: quebram de linha no mobile */}
-        <nav aria-label="Links legais" className={`mt-5 flex flex-wrap gap-x-5 gap-y-2 ${textMuted}`}>
-              <TransitionLink to="/privacidade" className={`text-xs link-underline ${textMain}`}>
+        {/* Links legais: sempre em uma linha, centralizados */}
+        <nav aria-label="Links legais" className={`mt-5 pb-10 sm:pb-0 flex flex-nowrap items-center justify-center gap-x-3 sm:gap-x-6 whitespace-nowrap ${textMuted}`}>
+              <TransitionLink to="/privacidade" className={`text-[clamp(9.5px,2.8vw,12px)] sm:text-xs link-underline ${textMain}`}>
                 Privacidade
               </TransitionLink>
-              <TransitionLink to="/cookies" className={`text-xs link-underline ${textMain}`}>
+              <TransitionLink to="/cookies" className={`text-[clamp(9.5px,2.8vw,12px)] sm:text-xs link-underline ${textMain}`}>
                 Cookies
               </TransitionLink>
-              <TransitionLink to="/termos" className={`text-xs link-underline ${textMain}`}>
+              <TransitionLink to="/termos" className={`text-[clamp(9.5px,2.8vw,12px)] sm:text-xs link-underline ${textMain}`}>
                 Termos
               </TransitionLink>
-              <button type="button" onClick={reabrirBanner} className={`text-xs link-underline ${textMain}`}>
+              <button type="button" onClick={reabrirBanner} className={`text-[clamp(9.5px,2.8vw,12px)] sm:text-xs link-underline ${textMain}`}>
                 Preferências de cookies
               </button>
         </nav>

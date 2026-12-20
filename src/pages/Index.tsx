@@ -43,8 +43,8 @@ const Home = () => {
       <section className="min-h-[100svh] relative flex flex-col justify-end lg:justify-center section-light overflow-hidden">
         {/* Mobile: holograma do M.A.X. flutuando (sem moldura), no topo */}
         <div className="absolute inset-0 lg:hidden pointer-events-none">
-          <div className="absolute inset-x-0 top-0 flex justify-center pt-20">
-            <MaxHologramaHero className="w-[96%] max-w-md aspect-[5/4]" videoSrc="/max/hero.mp4" videoSrcMobile="/max/hero-mobile.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
+          <div className="absolute inset-x-0 top-0 flex justify-center pt-[72px]">
+            <MaxHologramaHero className="w-[90%] max-w-md aspect-[5/4]" videoSrc="/max/hero.mp4" videoSrcMobile="/max/hero-mobile.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-transparent" style={{ backgroundSize: '100% 70%', backgroundPosition: 'bottom', backgroundRepeat: 'no-repeat' }} />
         </div>
@@ -59,14 +59,10 @@ const Home = () => {
               <AnimatePresence mode="wait">
                 <motion.span
                   key={greetingIndex}
-                  initial={{ opacity: 0, y: 40, filter: "blur(10px)", scale: 0.9 }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)", scale: 1 }}
-                  exit={{ opacity: 0, y: -40, filter: "blur(10px)", scale: 0.9 }}
-                  transition={{
-                    duration: 0.7,
-                    ease: [0.16, 1, 0.3, 1],
-                    opacity: { duration: 0.5 },
-                  }}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -16 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                   className="block text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-semibold tracking-[-0.035em] leading-[1.05] text-foreground"
                 >
                   {greetings[greetingIndex]}
@@ -104,7 +100,7 @@ const Home = () => {
             className="relative hidden lg:block"
           >
             {/* Holograma do M.A.X. flutuando, sem moldura nem fundo quadrado */}
-            <MaxHologramaHero className="aspect-[5/4] w-full max-w-2xl ml-auto" videoSrc="/max/hero.mp4" videoSrcMobile="/max/hero-mobile.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
+            <MaxHologramaHero className="aspect-[5/4] w-full max-w-2xl mx-auto" videoSrc="/max/hero.mp4" videoSrcMobile="/max/hero-mobile.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
           </motion.div>
         </div>
 

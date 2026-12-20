@@ -28,6 +28,8 @@ uniform sampler2D uTex;
 void main() {
   vec3 cor = texture2D(uTex, vec2(vUv.x, vUv.y * 0.5)).rgb;
   float a = texture2D(uTex, vec2(vUv.x, vUv.y * 0.5 + 0.5)).r;
+  // some o pé do vídeo (anel/faixa de luz no chão e corte do tronco) com um degradê suave
+  a *= 1.0 - smoothstep(0.74, 0.86, vUv.y);
   gl_FragColor = vec4(cor * a, a); // premultiplicado
 }`;
 
