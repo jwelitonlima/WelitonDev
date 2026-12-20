@@ -36,9 +36,9 @@ export function MaxHologramaHero({ className = "", imagens, indice = 0, videoSrc
       <MaxAura state="idle" amplitude={0} intensity={1} />
       {videoSrc ? (
         <MaxHologramVideo src={videoSrc} poster={videoPoster ?? ""} onTime={onVideoTime} className="absolute inset-0" />
-      ) : imagens && imagens.length > 0 ? (
+      ) : (
         <MaxHologram imagens={imagens} indice={indice} />
-      ) : null /* por enquanto, só a aura pulsando (sem foto/vídeo do M.A.X.) */}
+      )}
     </div>
   );
 }
