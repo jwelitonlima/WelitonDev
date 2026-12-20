@@ -166,6 +166,7 @@ export const allProjects: Project[] = [
     solution: "Cada registro do Postgres pertence a uma barbearia, e o próprio banco barra o acesso das outras (Row Level Security). O cliente sem login só usa funções controladas, e uma restrição no banco impede dois atendimentos do mesmo barbeiro na mesma hora, mesmo com dois toques simultâneos. Na assinatura por Pix, o servidor decide o valor e confere o aviso do Mercado Pago antes de liberar o mês.",
     technologies: ["React 19", "TanStack Start", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL (RLS)", "Edge Functions", "Pix (Mercado Pago)"],
     result: "Agendamento, painel e assinatura prontos, com 77 verificações automáticas no banco. A cobrança foi testada só com o Mercado Pago simulado, e o app ainda não abriu para clientes. As telas mostram uma barbearia de exemplo.",
+    repoUrl: "https://github.com/jwelitonlima/e-ai-barbeiro",
     deviceType: "mobile",
   },
 ];
