@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Emoji } from "@/components/Emoji";
+import { PainelMaxNav } from "@/components/PainelMaxNav";
 import type { AskAgent } from "@/components/espian/EspianAsk";
 import { EspianPanel, EspianShell, type Device, type DevicePatch, type Ev, type Session, type Source } from "@/components/espian/EspianPanel";
 
@@ -166,6 +167,7 @@ function AdminActions({ onLogout }: { onLogout: () => void }) {
   };
   return (
     <>
+      <PainelMaxNav atual="visitas" />
       <button type="button" onClick={toggleIgnore} className="rounded-md border border-border px-2 py-1 hover:bg-muted" title="Quando ligado, este navegador não gera visitas nem mensagens">
         {ignoring ? <><Emoji char="✅" /> <span className="hidden sm:inline">Este navegador é ignorado</span><span className="sm:hidden">Ignorado</span></> : <><span className="hidden sm:inline">Ignorar este navegador</span><span className="sm:hidden">Ignorar</span></>}
       </button>

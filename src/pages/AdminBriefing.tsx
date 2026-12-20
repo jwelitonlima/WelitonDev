@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Copy, Download, Link2, Loader2, LogOut, RefreshCw, Trash2 } from "lucide-react";
 import { MarcaWeliton } from "@/components/MarcaWeliton";
+import { PainelMaxNav } from "@/components/PainelMaxNav";
 import { comOutro, resumoBriefing, tamanhoLegivel, type BriefingArquivo, type BriefingDados } from "@/lib/briefing";
 
 const SB_URL = (((import.meta as any).env?.VITE_SUPABASE_URL as string | undefined) ?? "")
@@ -103,7 +104,7 @@ function Login({ onDone }: { onDone: () => void }) {
       <form onSubmit={submit} className="w-full max-w-sm space-y-6">
         <div>
           <MarcaWeliton className="text-sm font-medium text-dark-fg" />
-          <h1 className="mt-6 text-2xl font-semibold text-dark-fg">Briefings</h1>
+          <h1 className="mt-6 text-2xl font-semibold text-dark-fg">Painel do M.A.X.</h1>
           <p className="text-sm text-dark-fg/50">Acesso restrito.</p>
         </div>
         <label className="block text-sm text-dark-fg/80">E-mail
@@ -339,7 +340,8 @@ function Painel({ onSair }: { onSair: () => void }) {
         <div className="container-wide flex items-center justify-between gap-4 py-4">
           <div className="flex items-baseline gap-3">
             <MarcaWeliton className="text-sm font-medium text-dark-fg" />
-            <span className="text-xs text-dark-fg/40">/ briefings{novos ? ` · ${novos} novo${novos > 1 ? "s" : ""}` : ""}</span>
+            <span className="text-xs text-dark-fg/40">/ M.A.X.{novos ? ` · ${novos} briefing${novos > 1 ? "s" : ""} novo${novos > 1 ? "s" : ""}` : ""}</span>
+            <span className="text-dark-fg"><PainelMaxNav atual="briefings" /></span>
           </div>
           <div className="flex items-center gap-2 text-xs">
             <span className="hidden text-dark-fg/40 sm:inline">{auth?.email}</span>
@@ -389,7 +391,7 @@ export default function AdminBriefing() {
 
   useEffect(() => {
     const prev = document.title;
-    document.title = "Briefings · painel";
+    document.title = "M.A.X. · briefings";
     const meta = document.createElement("meta");
     meta.name = "robots";
     meta.content = "noindex, nofollow";

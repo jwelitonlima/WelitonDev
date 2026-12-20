@@ -154,6 +154,9 @@ async function collectFingerprint(): Promise<Fingerprint> {
   };
 }
 
+/** Páginas que não contam como visita: painel (/admin, /admin-briefing) e formulário de briefing. */
+export const foraDoMonitor = (path: string) => path.startsWith("/admin") || path.startsWith("/briefing");
+
 export function initEspian() {
   if (typeof window === "undefined" || (window as any).__espian) return;
   (window as any).__espian = true;
@@ -196,8 +199,9 @@ export function initEspian() {
 
   function push(a: PushArg) {
     const path = a.path ?? location.pathname;
-    // O painel admin nunca é rastreado (só o encerramento da sessão passa, se já houve visita)
-    if (path.startsWith("/admin") && a.type !== "session_end") return;
+    // O painel admin e o formulário de briefing nunca são rastreados
+    // (só o encerramento da sessão passa, se já houve visita em outra página)
+    if (foraDoMonitor(path) && a.type !== "session_end") return;
     if (sent + q.length >= MAX_EVENTS && a.type !== "session_end") return;
     if (a.type !== "session_end") anyPushed = true;
     q.push({
@@ -529,7 +533,7 @@ export function initEspian() {
   function pushStart(force = false) {
     if (started || !isNewSession || secondary) return;
     if (!force && !startReady) return;
-    if (location.pathname.startsWith("/admin")) return;
+    if (foraDoMonitor(location.pathname)) return;
     started = true;
     const p = new URLSearchParams(location.search);
     let ref = "";

@@ -26,6 +26,7 @@ const FreightSettings = lazy(() => import("./pages/FreightSettings"));
 const Admin = lazy(() => import("./pages/Admin")); // M.A.X. 🕵️ — painel
 const Briefing = lazy(() => import("./pages/Briefing")); // briefing de clientes (link enviado pelo Weliton)
 const AdminBriefing = lazy(() => import("./pages/AdminBriefing")); // respostas do briefing (login)
+const AdminMax = lazy(() => import("./pages/AdminMax")); // habilidades do M.A.X. (login)
 const InteraMedApp = lazy(() => import("./features/interamed/pages/InteraMedApp")); // app do InteraMed
 
 const queryClient = new QueryClient();
@@ -95,6 +96,7 @@ const AppContent = () => {
           {/* Briefing de clientes: fora do menu e dos buscadores; respostas em /admin-briefing (login) */}
           <Route path="/briefing" element={<Briefing />} />
           <Route path="/admin-briefing" element={<AdminBriefing />} />
+          <Route path="/admin-max" element={<AdminMax />} />
 
           <Route path="*" element={<NotFound />} />
         </Routes>
