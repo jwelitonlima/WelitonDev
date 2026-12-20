@@ -7,6 +7,7 @@ import { PageTransitionProvider } from "@/components/PageTransition";
 import Header from "@/components/Header";
 import BackToTop from "@/components/BackToTop";
 import CookieBanner from "@/components/legal/CookieBanner";
+import Preloader from "@/components/Preloader";
 import { lazy, Suspense, useEffect } from "react";
 
 const Index = lazy(() => import("./pages/Index"));
@@ -54,6 +55,8 @@ const AppContent = () => {
 
   return (
     <PageTransitionProvider>
+      {/* Abertura com a marca: só no site público, uma vez por visita */}
+      {!hideChrome && <Preloader />}
       {/* O Suspense engloba o Header e as Rotas para evitar tela branca no refresh */}
       <Suspense fallback={<PageLoader />}>
         {!hideChrome && <Header />}

@@ -56,7 +56,8 @@ const Header = () => {
               menuOpen ? "text-dark-fg" : isDarkPage ? "text-dark-fg" : "text-foreground"
             }`}
           >
-            Weliton <span className="font-bold">Dev</span>
+            {/* data-marca-site: destino da marca na abertura (Preloader.tsx) */}
+            <span data-marca-site>Weliton <span className="font-bold">Dev</span></span>
           </TransitionLink>
 
           {/* Desktop nav */}
