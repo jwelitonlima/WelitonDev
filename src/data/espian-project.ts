@@ -27,8 +27,7 @@ export const espianProject = {
     "Por trás da contagem de visitas tem um sistema completo: cada visita vira um relatório único no Telegram e fica registrada em um painel privado, " +
     "com reconhecimento de aparelhos que voltam, linha do tempo de ações e gráficos de visitas. Todo dia de manhã, um resumo automático compara o dia anterior com o que veio antes. " +
     "Um agente de IA (Gemini) dentro do painel responde, em português, perguntas sobre as visitas. " +
-    "Roda em infraestrutura própria e fica no ar o tempo todo, sem depender de plano de teste de nenhuma ferramenta. " +
-    "Foi desenvolvido em parceria com o Claude (IA da Anthropic): a IA escreveu o código a partir do que eu pedi, e eu testei em produção e apontei cada problema até funcionar.",
+    "Roda em infraestrutura própria e fica no ar o tempo todo, sem depender de plano de teste de nenhuma ferramenta.",
   challenge:
     "Ferramentas prontas de métricas mostram números agregados, mas não respondem perguntas práticas: esse aparelho já esteve aqui antes? " +
     "Quem abriu a demonstração de um projeto? E só mostrar isso em texto parado não convence ninguém de que o agente funciona de verdade; " +

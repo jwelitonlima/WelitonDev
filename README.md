@@ -8,7 +8,7 @@ Online: **https://weliton-dev.vercel.app**
 
 | Projeto | O que é | Código |
 | --- | --- | --- |
-| **M.A.X.** | Telemetria e alertas deste próprio portfólio: cada visita vira um relatório no Telegram e uma linha no banco, com painel privado, agente de IA (Gemini) para perguntar sobre as visitas e demo pública com dados fictícios. Desenvolvido em parceria com o Claude. | este repositório |
+| **M.A.X.** | Telemetria e alertas deste próprio portfólio: cada visita vira um relatório no Telegram e uma linha no banco, com painel privado, agente de IA (Gemini) para perguntar sobre as visitas e demo pública com dados fictícios. | este repositório |
 | **InteraMed** | Protótipo acadêmico (MVP em validação, sem validação clínica), mobile-first, para apoiar a enfermagem na checagem de interações entre medicamentos. A IA só lê a receita; a gravidade vem de regras e de uma base local curada a partir de bulas e literatura; quando o par não está na base local, o app estima a gravidade a partir de palavras-chave da bula do OpenFDA (estimativa, não classificação oficial). Não substitui a avaliação profissional. | [interamed-v-2-0](https://github.com/jwelitonlima/interamed-v-2-0) |
 | **FreteAI** | Agente no n8n que analisa risco de atraso em fretes e avisa o gestor pelo Telegram, com dashboard em React. Projeto acadêmico com dados públicos do Kaggle. | [frete-ai-agent](https://github.com/jwelitonlima/frete-ai-agent) |
 | **Dashboard Insights** | Pipeline em Python e Pandas com dashboard em Streamlit, e um LLM que escreve o relatório executivo. Dados públicos do Kaggle. | [projeto-delivery-data](https://github.com/jwelitonlima/projeto-delivery-data) |
@@ -24,7 +24,7 @@ Online: **https://weliton-dev.vercel.app**
 7. O resumo diário ganha 2 frases de análise do Gemini; se o texto trouxer um número que não está nos dados, ele é descartado.
 8. A demonstração pública, em `/projetos/espian`, roda o mesmo painel com dados 100% fictícios (as respostas da aba de IA são exemplos calculados, sem IA).
 
-Transparência: este site coleta dados de visita (aparelho, cidade aproximada, páginas e cliques) para o M.A.X.. O M.A.X. foi desenvolvido em parceria com o Claude (Anthropic): a IA escreveu o código a partir do que o autor pediu, e o autor testou em produção. Ao usar o agente, só contagens e nomes de cidade, origem e página são enviados ao Gemini (nada de IP, aparelho ou apelido).
+Transparência: este site coleta dados de visita (aparelho, cidade aproximada, páginas e cliques) para o M.A.X.. Ao usar o agente, só contagens e nomes de cidade, origem e página são enviados ao Gemini (nada de IP, aparelho ou apelido).
 
 ## Tecnologias
 
