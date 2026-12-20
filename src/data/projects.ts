@@ -1,3 +1,4 @@
+import { TEXTO_CONFIDENCIALIDADE } from "@/components/legal/AvisoConfidencialidade";
 import projectFreteAI from "@/assets/project-freteai.jpg";
 import mockup1 from "@/assets/optimized/interamed-mockup-1.webp";
 import mockup2 from "@/assets/optimized/interamed-mockup-2.webp";
@@ -149,7 +150,7 @@ export const allProjects: Project[] = [
     solution: "Desenvolvi a vitrine em React, com a fita de sabores em looping contínuo, numa curva em oito desenhada e animada em CSS, que para suavemente no sabor sob o cursor ou toque. O build em esbuild gera um único arquivo HTML autocontido, com imagens e fontes embutidas em base64, sem depender de nada externo para rodar.",
     technologies: ["React", "esbuild", "Build single-file (base64 inline)", "CSS", "Pedido via WhatsApp"],
     result: "Catálogo funcional e autocontido, com vitrine animada, seleção de sabores com preço fixo e um carrinho que monta a mensagem de pedido pronta para o WhatsApp.",
-    disclaimer: "Alguns dados deste projeto foram alterados para preservar a confidencialidade do cliente, conforme a LGPD.",
+    disclaimer: TEXTO_CONFIDENCIALIDADE,
     gallery: [maisonCherieMockup1],
     videoUrl: maisonCherieVideo,
     demoUrl: "/demos/maison-cherie/index.html",

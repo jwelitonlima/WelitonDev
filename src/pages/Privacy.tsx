@@ -1,6 +1,6 @@
 import TransitionLink from "@/components/TransitionLink";
-import LegalLayout, { EMAIL_CONTATO, Pendente, Secao } from "@/components/legal/LegalLayout";
-import AvisoConfidencialidade from "@/components/legal/AvisoConfidencialidade";
+import LegalLayout, { EMAIL_CONTATO, Secao } from "@/components/legal/LegalLayout";
+import AvisoConfidencialidade, { TEXTO_DADOS_ARTIFICIAIS } from "@/components/legal/AvisoConfidencialidade";
 
 // Política de Privacidade (LGPD, Lei 13.709/2018).
 const Privacy = () => (
@@ -15,8 +15,7 @@ const Privacy = () => (
       </p>
       <p>
         Canal de contato e do encarregado (DPO): <a className="link-underline font-medium" href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a>.
-        Por ser pessoa física/profissional individual, o próprio controlador atua como encarregado
-        (<Pendente>confirmar se mantém assim ou se nomeará outra pessoa</Pendente>).
+        Por ser pessoa física/profissional individual, o próprio controlador atua como encarregado.
       </p>
     </Secao>
 
@@ -62,14 +61,15 @@ const Privacy = () => (
       </ul>
       <p>
         Alguns desses prestadores ficam no exterior, o que caracteriza transferência internacional de dados (art. 33 da LGPD),
-        feita com base nas cláusulas e garantias oferecidas por eles. <Pendente>revisar contratos/termos de cada prestador</Pendente>
+        feita com base nas cláusulas contratuais e nas garantias de proteção de dados que cada prestador publica em seus
+        termos de serviço e de tratamento de dados.
       </p>
     </Secao>
 
     <Secao titulo="5. Por quanto tempo guardamos">
       <ul>
-        <li>Mensagens de contato e briefings: pelo tempo necessário para atender o pedido e, depois, por até <Pendente>prazo, ex.: 12 meses</Pendente>, salvo se virarem contrato.</li>
-        <li>Dados do M.A.X.: por até <Pendente>prazo, ex.: 12 meses</Pendente>, ou até você retirar o consentimento e pedir a exclusão.</li>
+        <li>Mensagens de contato e briefings: pelo tempo necessário para atender o pedido e, depois, por até 12 meses, salvo se virarem contrato.</li>
+        <li>Dados do M.A.X.: por até 12 meses, ou até você retirar o consentimento e pedir a exclusão.</li>
         <li>Registros exigidos por lei: pelo prazo legal.</li>
       </ul>
     </Secao>
@@ -110,7 +110,7 @@ const Privacy = () => (
       </p>
       <div className="space-y-3">
         <AvisoConfidencialidade variante="caixa" />
-        <AvisoConfidencialidade variante="caixa" texto="Dados artificiais para preservar os verdadeiros visitantes do site." />
+        <AvisoConfidencialidade variante="caixa" texto={`${TEXTO_DADOS_ARTIFICIAIS}.`} />
       </div>
     </Secao>
 

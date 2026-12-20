@@ -1,5 +1,5 @@
 import TransitionLink from "@/components/TransitionLink";
-import LegalLayout, { EMAIL_CONTATO, Pendente, Secao } from "@/components/legal/LegalLayout";
+import LegalLayout, { EMAIL_CONTATO, Secao } from "@/components/legal/LegalLayout";
 import AvisoConfidencialidade from "@/components/legal/AvisoConfidencialidade";
 
 const Terms = () => (
@@ -54,8 +54,7 @@ const Terms = () => (
 
     <Secao titulo="7. Alterações, lei e foro">
       <p>
-        Estes termos podem mudar; a data no topo indica a revisão vigente. Aplica-se a lei brasileira, com foro na comarca de{" "}
-        <Pendente>confirmar comarca, ex.: Picos/PI</Pendente>, ressalvado o direito do consumidor de ajuizar ação em seu domicílio.
+        Estes termos podem mudar; a data no topo indica a revisão vigente. Aplica-se a lei brasileira, com foro na comarca de Picos, Piauí, ressalvado o direito do consumidor de ajuizar ação em seu domicílio.
       </p>
       <p>Dúvidas: <a className="link-underline font-medium" href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a>.</p>
     </Secao>

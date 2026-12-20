@@ -5,6 +5,7 @@
 
 import { allProjects, type Project } from "@/data/projects";
 import { MAX_HERO } from "@/components/max-holograma/assets";
+import { TEXTO_DADOS_ARTIFICIAIS } from "@/components/legal/AvisoConfidencialidade";
 
 export const ESPIAN_SLUG = "espian";
 export const MAX_SLUG = "max";
@@ -61,6 +62,7 @@ export const espianProject: Project = {
     "Está no ar recebendo as visitas reais deste portfólio: cada visita gera um único relatório no Telegram, editado no mesmo balão, " +
     "e o resumo diário chega sozinho às 8h, com duas frases de análise escritas pelo Gemini. O painel privado mostra o histórico por aparelho e tem a aba de perguntas à IA. " +
     "O projeto evoluiu e foi unificado ao M.A.X., que hoje reúne esta e outras habilidades em um assistente só.",
+  disclaimer: `${TEXTO_DADOS_ARTIFICIAIS}.`,
   technologies: ["Gemini API", "Function calling", "React", "TypeScript", "Vercel Functions", "Cron", "Supabase", "PostgreSQL", "Telegram Bot API", "Tailwind CSS"],
 };
 
