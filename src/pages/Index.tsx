@@ -1,3 +1,4 @@
+import { TituloProjeto } from "@/components/TituloProjeto";
 import { useCallback, useEffect, useRef, useState } from "react";
 import TransitionLink from "@/components/TransitionLink";
 import { motion, AnimatePresence } from "framer-motion";
@@ -212,7 +213,7 @@ const Home = () => {
                   <div className="flex flex-col gap-2 px-1">
                     <div className="flex justify-between items-start gap-4">
                       <h3 className="font-semibold tracking-tight text-lg sm:text-xl text-foreground leading-tight group-hover:text-primary transition-colors">
-                        {project.title}
+                        <TituloProjeto titulo={project.title} />
                       </h3>
                       {project.services && (
                         <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-secondary text-muted-foreground text-[10px] font-medium whitespace-nowrap">

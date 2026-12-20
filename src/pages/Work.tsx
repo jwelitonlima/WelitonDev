@@ -1,3 +1,4 @@
+import { TituloProjeto } from "@/components/TituloProjeto";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -146,7 +147,7 @@ const WorkPage = () => {
                   </div>
                   <div className="flex flex-col gap-1">
                     <h3 className="font-semibold text-lg text-foreground group-hover:text-primary transition-colors leading-tight">
-                      {project.title}
+                      <TituloProjeto titulo={project.title} />
                     </h3>
                     <div className="flex justify-between items-center text-sm text-muted-foreground">
                       <span>{project.client}</span>
@@ -189,7 +190,7 @@ const WorkPage = () => {
                       <div className="flex justify-between items-start gap-4 mt-auto">
                         <div>
                           <h3 className="font-bold text-xl text-foreground mb-1 group-hover:text-primary transition-colors">
-                            {project.title}
+                            <TituloProjeto titulo={project.title} />
                           </h3>
                           <p className="text-sm text-muted-foreground">{project.client}</p>
                         </div>
