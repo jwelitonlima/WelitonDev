@@ -4,6 +4,7 @@
 // Sem dependências novas (React + SVG). Tema escuro próprio, isolado em `.ea`.
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import AvisoConfidencialidade from "@/components/legal/AvisoConfidencialidade";
 import { createPortal } from "react-dom";
 import { nomePagina } from "./stats";
 import { EspianAsk, type AskAgent } from "./EspianAsk";
@@ -1149,7 +1150,7 @@ export function EspianPanel({ source, onUnauthorized, actions, demo = false, dee
       <header className="ea-header">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
           <h1 className="ea-brand"><Logo /> <span>Esp<i>IA</i>n</span> <span className="text-sm font-normal text-muted-foreground ea-hide-sm" style={{ letterSpacing: 0 }}>painel</span></h1>
-          {demo && <span className="ea-badge"><Ico n="lock" size={12} /> Dados artificiais para preservar os verdadeiros visitantes do site</span>}
+          {demo && <AvisoConfidencialidade variante="selo" />}
           <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
             <button type="button" onClick={load} className="border border-border" aria-label="Atualizar"><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Ico n="refresh" size={13} /> <span className="ea-hide-sm">Atualizar</span></span></button>
             {actions}

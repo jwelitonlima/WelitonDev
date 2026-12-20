@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
+import AvisoConfidencialidade from "@/components/legal/AvisoConfidencialidade";
 import { X, ExternalLink } from "lucide-react";
 import { useEffect } from "react";
 
@@ -107,15 +108,7 @@ export const DemoModal = ({ isOpen, onClose, url, title, variant = "wide", discl
                 </div>
               </div>
 
-              {disclaimer && (
-                <p
-                  role="note"
-                  className="shrink-0 border-b border-amber-500/40 bg-amber-500/10 px-4 py-2 text-[11px] sm:text-xs leading-snug text-foreground"
-                >
-                  <span className="font-semibold">Aviso: </span>
-                  {disclaimer}
-                </p>
-              )}
+              {disclaimer && <AvisoConfidencialidade variante="faixa" texto={disclaimer} />}
 
               {/* App embutido */}
               <div className="flex-1 w-full bg-slate-100 relative overflow-hidden">

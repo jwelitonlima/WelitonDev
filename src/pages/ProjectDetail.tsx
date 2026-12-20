@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useState } from "react";
+import AvisoConfidencialidade from "@/components/legal/AvisoConfidencialidade";
 import { useParams, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
@@ -116,15 +117,7 @@ const ProjectDetail = () => {
                 </div>
               )}
 
-              {project.disclaimer && (
-                <p
-                  role="note"
-                  className="max-w-md rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm leading-relaxed text-foreground"
-                >
-                  <span className="font-semibold">Aviso: </span>
-                  {project.disclaimer}
-                </p>
-              )}
+              {project.disclaimer && <AvisoConfidencialidade texto={project.disclaimer} />}
 
               {project.repoUrl && (
                 <a

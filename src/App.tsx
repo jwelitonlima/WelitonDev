@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { PageTransitionProvider } from "@/components/PageTransition";
 import Header from "@/components/Header";
 import BackToTop from "@/components/BackToTop";
+import CookieBanner from "@/components/legal/CookieBanner";
 import { lazy, Suspense } from "react";
 
 const Index = lazy(() => import("./pages/Index"));
@@ -15,6 +16,8 @@ const Contact = lazy(() => import("./pages/Contact"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const Cookies = lazy(() => import("./pages/Cookies"));
+const Terms = lazy(() => import("./pages/Terms"));
 const FreightDashboard = lazy(() => import("./pages/FreightDashboard"));
 const FreightTracking = lazy(() => import("./pages/FreightTracking"));
 const FreightDetailPage = lazy(() => import("./pages/FreightDetailPage"));
@@ -47,6 +50,7 @@ const AppContent = () => {
       <Suspense fallback={<PageLoader />}>
         {!hideChrome && <Header />}
         {!hideChrome && <BackToTop />}
+        {!isAdmin && !isBriefing && <CookieBanner />}
 
         <Routes>
           <Route path="/" element={<Index />} />
@@ -59,6 +63,8 @@ const AppContent = () => {
           <Route path="/sobre" element={<About />} />
           <Route path="/contato" element={<Contact />} />
           <Route path="/privacidade" element={<Privacy />} />
+          <Route path="/cookies" element={<Cookies />} />
+          <Route path="/termos" element={<Terms />} />
 
           {/* Rotas antigas mantidas por compatibilidade */}
           <Route path="/work" element={<Work />} />

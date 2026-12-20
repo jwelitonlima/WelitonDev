@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import TransitionLink from "./TransitionLink";
+import { reabrirBanner } from "@/lib/consent";
 
 const Footer = ({ variant = "dark" }: { variant?: "dark" | "light" }) => {
   const [time, setTime] = useState("");
@@ -76,6 +77,15 @@ const Footer = ({ variant = "dark" }: { variant?: "dark" | "light" }) => {
               <TransitionLink to="/privacidade" className={`text-xs link-underline ${textMain}`}>
                 Privacidade
               </TransitionLink>
+              <TransitionLink to="/cookies" className={`text-xs link-underline ${textMain}`}>
+                Cookies
+              </TransitionLink>
+              <TransitionLink to="/termos" className={`text-xs link-underline ${textMain}`}>
+                Termos
+              </TransitionLink>
+              <button type="button" onClick={reabrirBanner} className={`text-xs link-underline ${textMain}`}>
+                Preferências de cookies
+              </button>
             </div>
           </div>
         </div>
