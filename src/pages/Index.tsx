@@ -63,7 +63,7 @@ const Home = () => {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.1, ease }}
-            className="relative w-[min(92vw,22rem)] sm:w-[26rem] lg:w-[28rem] xl:w-[30rem] shrink-0"
+            className="relative w-[min(92vw,22rem)] sm:w-[26rem] lg:w-[min(28rem,44vh)] xl:w-[min(30rem,44vh)] shrink-0"
           >
             <MaxHologramaHero className="aspect-[5/4] w-full" fontes={MAX_HERO} onVideoTime={aoAvancarVideoHero} />
           </motion.div>

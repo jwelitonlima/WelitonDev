@@ -56,16 +56,16 @@ const Footer = ({ variant = "dark" }: { variant?: "dark" | "light" }) => {
         </div>
 
         {/* Bottom bar */}
-        <div className={`border-t ${borderColor} pt-6 flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center`}>
+        <div className={`border-t ${borderColor} pt-6 flex flex-col gap-4 sm:grid sm:grid-cols-3 sm:items-center`}>
           <div className="flex items-center justify-between sm:justify-start gap-6">
             <span className={`text-xs ${textMuted}`}>VERSÃO</span>
             <span className={`text-xs ${textMain}`}>{displayVersion}</span>
           </div>
-          <div className="flex items-center justify-between sm:justify-start gap-6">
+          <div className="flex items-center justify-between sm:justify-center gap-6">
             <span className={`text-xs ${textMuted}`}>HORA LOCAL</span>
             <span className={`text-xs ${textMain}`}>{time}</span>
           </div>
-          <div className="flex items-center justify-between sm:justify-start gap-6">
+          <div className="flex items-center justify-between sm:justify-end gap-6">
             <span className={`text-xs ${textMuted}`}>REDES</span>
             <div className="flex flex-wrap justify-end gap-x-4 gap-y-1">
               <a href="https://github.com/jwelitonlima" target="_blank" rel="noopener noreferrer" className={`text-xs link-underline ${textMain}`}>
