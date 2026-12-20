@@ -13,7 +13,7 @@ const Terms = () => (
         e agentes com IA. Ao usá-lo, você concorda com estes termos e com a{" "}
         <TransitionLink to="/privacidade" className="link-underline font-medium">Política de Privacidade</TransitionLink> e a{" "}
         <TransitionLink to="/cookies" className="link-underline font-medium">Política de Cookies</TransitionLink>.
-        Responsável: <Pendente>nome completo e CPF/CNPJ</Pendente>.
+        Responsável: Weliton (<a className="link-underline font-medium" href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a>). CPF/CNPJ informado ao titular que solicitar pelo e-mail.
       </p>
     </Secao>
 

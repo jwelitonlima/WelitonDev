@@ -11,7 +11,7 @@ const Privacy = () => (
     <Secao titulo="1. Quem é o controlador">
       <p>
         O controlador dos dados é <strong>Weliton</strong> (Weliton Dev), profissional autônomo de Picos, Piauí, Brasil.
-        Nome completo: <Pendente>nome completo</Pendente>. CPF/CNPJ: <Pendente>CPF ou CNPJ</Pendente>.
+        CPF/CNPJ informado ao titular que solicitar pelo e-mail abaixo.
       </p>
       <p>
         Canal de contato e do encarregado (DPO): <a className="link-underline font-medium" href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a>.
