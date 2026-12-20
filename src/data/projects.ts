@@ -14,6 +14,7 @@ import siteAdrianMockup2 from "@/assets/site-adrian-mockup-2.png";
 import maisonCherieMockup1 from "@/assets/maison-cherie-mockup-1.png";
 import siteAdrianVideo from "@/assets/optimized/site-adrian-video-web.mp4";
 import maisonCherieVideo from "@/assets/optimized/maison-cherie-video-web.mp4";
+import projectBarbeiro from "@/assets/eai-barbeiro.jpg";
 
 const projectInteraMed = mockup1;
 
@@ -150,5 +151,21 @@ export const allProjects: Project[] = [
     demoUrl: "/demos/maison-cherie/index.html",
     embedDemo: true,
     deviceType: "desktop",
+  },
+  {
+    slug: "eai-barbeiro",
+    title: "e.AI Barbeiro: Agenda Online para Barbearias",
+    client: "Produto próprio",
+    location: "Picos, Piauí",
+    services: "Produto SaaS & Full-Stack",
+    year: "2026",
+    category: "development",
+    image: projectBarbeiro,
+    description: "SaaS para barbeiro que está começando: ele manda um link e o cliente marca sozinho, sem baixar app nem criar conta. Agenda, clientes, fidelidade e caixa no celular. Em teste, antes do lançamento.",
+    challenge: "Quem está começando na barbearia marca horário no caderno e no WhatsApp, e o telefone toca no meio do corte. O sistema precisava caber no bolso desse barbeiro e atender várias barbearias ao mesmo tempo, sem que uma veja os dados da outra.",
+    solution: "Cada registro do Postgres pertence a uma barbearia, e o próprio banco barra o acesso das outras (Row Level Security). O cliente sem login só usa funções controladas, e uma restrição no banco impede dois atendimentos do mesmo barbeiro na mesma hora, mesmo com dois toques simultâneos. Na assinatura por Pix, o servidor decide o valor e confere o aviso do Mercado Pago antes de liberar o mês.",
+    technologies: ["React 19", "TanStack Start", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL (RLS)", "Edge Functions", "Pix (Mercado Pago)"],
+    result: "Agendamento, painel e assinatura prontos, com 77 verificações automáticas no banco. A cobrança foi testada só com o Mercado Pago simulado, e o app ainda não abriu para clientes. As telas mostram uma barbearia de exemplo.",
+    deviceType: "mobile",
   },
 ];
