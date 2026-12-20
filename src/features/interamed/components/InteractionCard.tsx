@@ -39,6 +39,10 @@ export function InteractionCard({ item }: { item: InteractionResult }) {
         {displayDescription}
       </p>
 
+      {item.sourceLabel && (
+        <p className="mt-2 text-[10px] text-gray-500">{item.sourceLabel}</p>
+      )}
+
       {item.recommendation && (
         <div className="mt-2 text-[11px] text-gray-600">
           <span className="font-bold text-gray-900">Conduta: </span>

@@ -15,7 +15,10 @@ export type InteractionResult = {
   severity: InteractionSeverity;
   description: string;
   recommendation?: string;
-  source: "ddinter" | "local" | "nenhuma";
+  /** "ddinter" = estimativa pela bula da OpenFDA (nome antigo mantido); "ddinter2" = base DDInter 2.0. */
+  source: "ddinter" | "ddinter2" | "local" | "nenhuma";
+  /** Texto da fonte exibido no card (ex.: "Fonte: DDInter 2.0"). */
+  sourceLabel?: string;
   confidence: "alta" | "media" | "baixa";
   mechanism?: string;
   evidenceLevel?: string;

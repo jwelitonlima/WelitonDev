@@ -7,6 +7,7 @@
 const MODELO_OCR = process.env.GROQ_OCR_MODEL || "qwen/qwen3.8-27b";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
+import { carregarBases, principiosDe } from "../../src/features/interamed/lib/bases.js";
 import { criarLimite, erro, ipDe, prepararResposta } from "./_util.js";
 import { hashDoIp, hojeBR, passouDoLimite } from "../_limite.js";
 
@@ -98,6 +99,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     } catch {
       medicamentos = [];
+    }
+    // Nome comercial com um só princípio ativo vira o princípio (ex.: "Rivotril" -> "Clonazepam"),
+    // para a checagem e o aprazamento reconhecerem. Associações ficam com o nome lido.
+    try {
+      await carregarBases();
+      medicamentos = [...new Set(medicamentos.map((m) => {
+        const p = principiosDe(m);
+        return p.length === 1 ? p[0]!.replace(/(^|\s)(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase()) : m;
+      }))];
+    } catch {
+      // sem a base da ANVISA: devolve os nomes como foram lidos
     }
     return res.status(200).json({ status: "sucesso", medicamentos });
   } catch (e) {

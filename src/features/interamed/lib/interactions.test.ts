@@ -18,12 +18,12 @@ describe("checkInteractions", () => {
     expect(bula).not.toHaveBeenCalled();
   });
 
-  it("fora da base local, estima pela bula e baixa cada bula uma vez só", async () => {
+  it("fora da base local e do DDInter, estima pela bula e baixa cada bula uma vez só", async () => {
     const bula = vi.fn(async (nome: string) =>
-      nome === "Fluconazol" ? "... use with caution and monitor when given with omeprazole ..." : null,
+      nome === "Paracetamol" ? "... use with caution and monitor when given with loratadine ..." : null,
     );
-    const res = await checkInteractions(["Fluconazol", "Omeprazol", "Paracetamol"], bula);
-    const par = res.find((r) => r.drugA === "Fluconazol" && r.drugB === "Omeprazol")!;
+    const res = await checkInteractions(["Paracetamol", "Loratadina", "Dipirona"], bula);
+    const par = res.find((r) => r.drugA === "Paracetamol" && r.drugB === "Loratadina")!;
     expect(par.severity).toBe("moderada");
     expect(par.source).toBe("ddinter");
     expect(bula).toHaveBeenCalledTimes(3);
