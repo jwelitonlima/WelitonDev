@@ -11,6 +11,8 @@ interface Props {
   indice?: number;
   /** Vídeo real do M.A.X. (gerado por IA, formato "alfa empilhado"). Se passado, usa vídeo em vez das fotos. */
   videoSrc?: string;
+  /** Versão leve do vídeo para celular. */
+  videoSrcMobile?: string;
   /** PNG com transparência (1º frame do vídeo), exigido junto com `videoSrc`. */
   videoPoster?: string;
   /** Tempo atual do vídeo (segundos), pra sincronizar texto/legenda com a fala. Só com `videoSrc`. */
@@ -30,12 +32,12 @@ interface Props {
  * O contêiner precisa ter um tamanho pelo `className` (ex.: "aspect-[3/4]
  * max-w-md"); a aura e o holograma preenchem esse contêiner.
  */
-export function MaxHologramaHero({ className = "", imagens, indice = 0, videoSrc, videoPoster, onVideoTime }: Props) {
+export function MaxHologramaHero({ className = "", imagens, indice = 0, videoSrc, videoSrcMobile, videoPoster, onVideoTime }: Props) {
   return (
     <div className={`relative ${className}`}>
       <MaxAura state="idle" amplitude={0} intensity={1} />
       {videoSrc ? (
-        <MaxHologramVideo src={videoSrc} poster={videoPoster ?? ""} onTime={onVideoTime} className="absolute inset-0" />
+        <MaxHologramVideo src={videoSrc} srcMobile={videoSrcMobile} poster={videoPoster ?? ""} onTime={onVideoTime} className="absolute inset-0" />
       ) : (
         <MaxHologram imagens={imagens} indice={indice} />
       )}

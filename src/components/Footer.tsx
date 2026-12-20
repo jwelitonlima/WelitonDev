@@ -67,13 +67,19 @@ const Footer = ({ variant = "dark" }: { variant?: "dark" | "light" }) => {
           </div>
           <div className="flex items-center justify-between sm:justify-start gap-6">
             <span className={`text-xs ${textMuted}`}>REDES</span>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap justify-end gap-x-4 gap-y-1">
               <a href="https://github.com/jwelitonlima" target="_blank" rel="noopener noreferrer" className={`text-xs link-underline ${textMain}`}>
                 GitHub
               </a>
               <a href="https://www.linkedin.com/in/jweliton" target="_blank" rel="noopener noreferrer" className={`text-xs link-underline ${textMain}`}>
                 LinkedIn
               </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Links legais: quebram de linha no mobile */}
+        <nav aria-label="Links legais" className={`mt-5 flex flex-wrap gap-x-5 gap-y-2 ${textMuted}`}>
               <TransitionLink to="/privacidade" className={`text-xs link-underline ${textMain}`}>
                 Privacidade
               </TransitionLink>
@@ -86,9 +92,7 @@ const Footer = ({ variant = "dark" }: { variant?: "dark" | "light" }) => {
               <button type="button" onClick={reabrirBanner} className={`text-xs link-underline ${textMain}`}>
                 Preferências de cookies
               </button>
-            </div>
-          </div>
-        </div>
+        </nav>
       </div>
     </footer>
   );

@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 interface Props {
   /** .mp4 "alfa empilhado": metade de cima é a cor, metade de baixo é a máscara de transparência. */
   src: string;
+  /** Versão leve (menor resolução) usada em celular/tela estreita. Se ausente, usa `src`. */
+  srcMobile?: string;
   /** PNG com transparência de verdade (1º frame), pra navegador sem WebGL e pra "prefers-reduced-motion". */
   poster: string;
   /** Avisa o tempo atual do vídeo (segundos), pra sincronizar legenda/saudação com a fala. */
@@ -35,7 +37,13 @@ void main() {
  * componente lê o vídeo como textura WebGL e separa cor/máscara em tempo
  * real, pra ele flutuar sem fundo igual ao holograma por foto.
  */
-export function MaxHologramVideo({ src, poster, onTime, className = "" }: Props) {
+export function MaxHologramVideo({ src, srcMobile, poster, onTime, className = "" }: Props) {
+  // escolhe a fonte uma vez: celular/tela estreita ganha o arquivo leve
+  const [fonte] = useState(() => {
+    if (typeof window === "undefined") return src;
+    return srcMobile && window.matchMedia("(max-width: 767px)").matches ? srcMobile : src;
+  });
+  const [pronto, setPronto] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [semWebGL, setSemWebGL] = useState(false);
@@ -101,9 +109,24 @@ export function MaxHologramVideo({ src, poster, onTime, className = "" }: Props)
     const observador = new ResizeObserver(redimensionar);
     observador.observe(canvas);
 
-    const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const conexao = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    // reduzir movimento ou economia de dados: fica só no poster, sem baixar/animar o vídeo
+    const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!conexao?.saveData;
     let raf = 0;
     let desenhouUltimo = false;
+
+    let visivel = true;
+    const io = new IntersectionObserver(([e]) => {
+      visivel = e.isIntersecting;
+      if (!visivel) video.pause();
+      else if (!movimentoReduzido && !document.hidden) video.play().catch(() => {});
+    });
+    io.observe(canvas);
+    const aoMudarAba = () => {
+      if (document.hidden) video.pause();
+      else if (visivel && !movimentoReduzido) video.play().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", aoMudarAba);
 
     const desenhar = () => {
       gl.bindTexture(gl.TEXTURE_2D, textura);
@@ -111,11 +134,12 @@ export function MaxHologramVideo({ src, poster, onTime, className = "" }: Props)
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1i(uTex, 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      setPronto(true);
     };
 
     const quadro = () => {
       raf = requestAnimationFrame(quadro);
-      if (video.readyState < 2) return; // HAVE_CURRENT_DATA
+      if (video.readyState < 2 || !visivel) return; // HAVE_CURRENT_DATA
       if (movimentoReduzido) {
         // Sem animação: desenha só o 1º frame carregado e para.
         if (!desenhouUltimo) { desenhar(); desenhouUltimo = true; }
@@ -127,21 +151,28 @@ export function MaxHologramVideo({ src, poster, onTime, className = "" }: Props)
     raf = requestAnimationFrame(quadro);
 
     video.muted = true;
-    video.play().catch(() => {}); // autoplay pode falhar em alguns navegadores; fica no poster
+    if (movimentoReduzido) video.load();
+    else video.play().catch(() => {}); // autoplay pode falhar em alguns navegadores; fica no poster
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", aoMudarAba);
       observador.disconnect();
       gl.deleteTexture(textura);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(programa);
     };
-  }, [src, onTime]);
+  }, [fonte, onTime]);
 
   return (
     <div className={className || "relative"}>
       {/* vídeo real fica fora da tela: só serve de textura pro canvas */}
-      <video ref={videoRef} src={src} muted loop playsInline autoPlay preload="auto" style={{ position: "absolute", width: 1, height: 1, left: -9999, top: -9999 }} aria-hidden="true" />
+      <video ref={videoRef} src={fonte} muted loop playsInline autoPlay preload="auto" style={{ position: "absolute", width: 1, height: 1, left: -9999, top: -9999 }} aria-hidden="true" />
+      {/* poster transparente aparece já no 1º paint e some quando o 1º quadro do vídeo está desenhado */}
+      {!semWebGL && (
+        <img src={poster} alt="" aria-hidden="true" decoding="async" className={`absolute inset-0 w-full h-full object-fill pointer-events-none transition-opacity duration-300 ${pronto ? "opacity-0" : "opacity-100"}`} />
+      )}
       {semWebGL ? (
         <img src={poster} alt="M.A.X." className="absolute inset-0 w-full h-full object-contain" />
       ) : (

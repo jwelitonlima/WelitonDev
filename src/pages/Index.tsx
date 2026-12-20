@@ -44,7 +44,7 @@ const Home = () => {
         {/* Mobile: holograma do M.A.X. flutuando (sem moldura), no topo */}
         <div className="absolute inset-0 lg:hidden pointer-events-none">
           <div className="absolute inset-x-0 top-0 flex justify-center pt-20">
-            <MaxHologramaHero className="w-[80%] max-w-xs aspect-[3/4]" videoSrc="/max/hero.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
+            <MaxHologramaHero className="w-[96%] max-w-md aspect-[5/4]" videoSrc="/max/hero.mp4" videoSrcMobile="/max/hero-mobile.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-transparent" style={{ backgroundSize: '100% 70%', backgroundPosition: 'bottom', backgroundRepeat: 'no-repeat' }} />
         </div>
@@ -104,7 +104,7 @@ const Home = () => {
             className="relative hidden lg:block"
           >
             {/* Holograma do M.A.X. flutuando, sem moldura nem fundo quadrado */}
-            <MaxHologramaHero className="aspect-[3/4] max-w-md ml-auto" videoSrc="/max/hero.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
+            <MaxHologramaHero className="aspect-[5/4] w-full max-w-2xl ml-auto" videoSrc="/max/hero.mp4" videoSrcMobile="/max/hero-mobile.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
           </motion.div>
         </div>
 
