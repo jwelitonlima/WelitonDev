@@ -14,6 +14,6 @@ export const MAX_HERO: FontesMax = {
 };
 
 export const MAX_TRABALHANDO: FontesMax = {
-  video: { d: "/max/v2/trabalhando-d.354e5fbc.mp4", m: "/max/v2/trabalhando-m.31519a30.mp4" },
-  poster: { d: "/max/v2/trabalhando-d.066de767.webp", m: "/max/v2/trabalhando-m.114973a1.webp" },
+  video: { d: "/max/v2/trabalhando-d.9b46fa78.mp4", m: "/max/v2/trabalhando-m.dd5642fa.mp4" },
+  poster: { d: "/max/v2/trabalhando-d.650d40df.webp", m: "/max/v2/trabalhando-m.b33b5d91.webp" },
 };

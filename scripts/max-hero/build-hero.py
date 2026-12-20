@@ -3,9 +3,11 @@ Reprocessa os vídeos "alfa empilhado" do M.A.X. (metade de cima = cor, metade d
   - apaga o anel/faixa de luz do chão e dissolve o tronco com degradê (sem corte duro);
   - remove o arco/fragmentos soltos ao redor (só fica o corpo);
   - centraliza o personagem na horizontal;
+  - com --preenche=0.36, fecha os furos da máscara na cabeça (cabelo escuro que a máscara deixou
+    transparente e que virava mancha branca em fundo claro), só da linha 0 até essa fração da altura;
   - gera MP4 (H.264) + WebM (VP9) em 2 tamanhos, e o poster WebP com transparência real do 1º quadro;
   - nomes com hash do conteúdo (cache imutável).
-Uso: python3 scripts/max-hero/build-hero.py <entrada.mp4> <prefixo> [fade_ini fade_fim] [--nocenter]
+Uso: python3 scripts/max-hero/build-hero.py <entrada.mp4> <prefixo> [fade_ini fade_fim] [--nocenter] [--preenche=0.36]
 Requer: ffmpeg, numpy, opencv-python.
 """
 import sys, subprocess, hashlib, json, os, shutil
@@ -16,6 +18,8 @@ SAIDA = "public/max/v2"
 os.makedirs(SAIDA, exist_ok=True)
 ARGS = [a for a in sys.argv[3:] if not a.startswith("--")]
 CENTRALIZAR = "--nocenter" not in sys.argv
+PREENCHE = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--preenche=")), 0.0)  # 0 = desligado
+ALFA_MIOLO = 0.94  # opacidade mínima dentro da cabeça (o hero fica entre 0,85 e 1)
 FADE_INI, FADE_FIM = (float(ARGS[0]), float(ARGS[1])) if len(ARGS) >= 2 else (0.76, 0.86)  # fração da altura onde o tronco dissolve
 
 def ler_quadros(caminho):
@@ -38,6 +42,16 @@ quadros, W, H = ler_quadros(ENTRADA)
 hh = H // 2
 y = np.linspace(0, 1, hh, dtype=np.float32)[:, None]
 fade_v = 1 - suave(y, FADE_INI, FADE_FIM)
+peso_cabeca = 1 - suave(y, PREENCHE, PREENCHE + 0.06) if PREENCHE else None
+
+def fechar_furos(a):
+    """Devolve a máscara com o miolo da silhueta preenchido (só buracos fechados, nunca o fundo de fora)."""
+    sil = cv2.morphologyEx((a > 0.35).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    borda = cv2.copyMakeBorder(sil, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0)
+    cv2.floodFill(borda, None, (0, 0), 1)  # pinta o fundo de fora; o que sobra em 0 é buraco fechado
+    cheio = sil | (1 - borda[1:-1, 1:-1])
+    miolo = cv2.GaussianBlur(cv2.erode(cheio, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.5)
+    return np.maximum(a, miolo * ALFA_MIOLO * peso_cabeca)
 
 cores, alfas, centros = [], [], []
 for q in quadros:
@@ -55,6 +69,7 @@ for q in quadros:
     mascara = cv2.GaussianBlur(cv2.dilate(corpo, np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 3)
     a2 = np.clip(a * mascara, 0, 1)
     a2[y[:, 0] >= FADE_FIM] = 0
+    if PREENCHE: a2 = fechar_furos(a2)
     cor = (cor.astype(np.float32) * mascara[..., None] * (a2 > 0)[..., None]).astype(np.uint8)
     cores.append(cor); alfas.append(a2)
     faixa = a2[int(hh * .35):int(hh * .65)]
