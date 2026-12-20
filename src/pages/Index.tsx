@@ -55,25 +55,33 @@ const Home = () => {
 
   return (
     <main>
-      {/* Hero: uma coluna centralizada (M.A.X. no topo, saudação logo abaixo, sem sobrepor o tronco) */}
-      <section className="min-h-[100svh] relative flex flex-col items-center justify-center section-light overflow-hidden">
-        <div className="container-wide w-full relative z-10 pt-[76px] pb-14 lg:pt-20 lg:pb-12 flex flex-col items-center text-center">
-          {/* Holograma do M.A.X. flutuando, sem moldura nem fundo quadrado */}
+      {/* Hero. Uma única instância do M.A.X.:
+          - mobile (< lg): absoluto no topo, ATRÁS da saudação (que sobrepõe a parte de baixo do tronco);
+          - desktop (lg+): 2ª coluna do grid, à direita do texto, proporcional à tela. */}
+      <section className="min-h-[100svh] relative flex flex-col justify-start lg:justify-center section-light overflow-hidden">
+        <div className="container-wide w-full grid lg:grid-cols-2 gap-8 lg:gap-12 items-end lg:items-center lg:relative pt-[calc(72px+min(90vw,28rem)*0.544)] lg:pt-24 pb-12 lg:pb-16">
+          {/* M.A.X. flutuando, sem moldura nem fundo quadrado */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.1, ease }}
-            className="relative w-[min(92vw,22rem)] sm:w-[26rem] lg:w-[min(28rem,44vh)] xl:w-[min(30rem,44vh)] shrink-0"
+            className="absolute inset-x-0 top-[72px] z-0 flex justify-center pointer-events-none lg:static lg:inset-auto lg:top-auto lg:col-start-2 lg:row-start-1 lg:justify-self-center lg:w-[min(clamp(30rem,40vw,46rem),74vh)]"
           >
-            <MaxHologramaHero className="aspect-[5/4] w-full" fontes={MAX_HERO} onVideoTime={aoAvancarVideoHero} />
+            <MaxHologramaHero className="aspect-[5/4] w-[90%] max-w-md lg:w-full lg:max-w-none" fontes={MAX_HERO} onVideoTime={aoAvancarVideoHero} />
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease }}
-            className="flex flex-col items-center mt-4 sm:mt-5 lg:mt-1"
+            className="relative z-10 lg:col-start-1 lg:row-start-1 flex flex-col items-center text-center lg:items-start lg:text-left"
           >
+            {/* mobile: névoa suave do fundo sob o texto (sem caixa nem faixa: some em cima e nas laterais), garante leitura sobre o tronco */}
+            <div
+              aria-hidden="true"
+              className="absolute -inset-x-6 -top-10 -bottom-12 -z-10 pointer-events-none lg:hidden bg-background/85"
+              style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 38%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 38%)" }}
+            />
             <div className="mb-4 relative" style={{ minHeight: "1.1em" }} aria-live="off">
               <AnimatePresence mode="wait">
                 <motion.span
@@ -90,7 +98,7 @@ const Home = () => {
               </AnimatePresence>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-5">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 mb-5">
               <span className="px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs sm:text-sm font-semibold tracking-wide">
                 AI Builder
               </span>
