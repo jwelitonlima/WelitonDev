@@ -7,7 +7,7 @@ import { PageTransitionProvider } from "@/components/PageTransition";
 import Header from "@/components/Header";
 import BackToTop from "@/components/BackToTop";
 import CookieBanner from "@/components/legal/CookieBanner";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 
 const Index = lazy(() => import("./pages/Index"));
 const Work = lazy(() => import("./pages/Work"));
@@ -44,6 +44,12 @@ const AppContent = () => {
   const isInteraMedApp = location.pathname.startsWith("/projetos/interamed/app");
   const isBriefing = location.pathname.startsWith("/briefing");
   const hideChrome = isFreightApp || isAdmin || isInteraMedApp || isBriefing;
+
+  // O portfólio usa a identidade escura do M.A.X. Os apps de demonstração, o painel
+  // e o briefing mantêm o tema claro original, para continuarem exatamente como eram.
+  useEffect(() => {
+    document.documentElement.classList.toggle("tema-claro", hideChrome);
+  }, [hideChrome]);
 
   return (
     <PageTransitionProvider>
