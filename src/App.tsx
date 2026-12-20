@@ -45,11 +45,11 @@ const AppContent = () => {
   const isBriefing = location.pathname.startsWith("/briefing");
   const hideChrome = isFreightApp || isAdmin || isInteraMedApp || isBriefing;
 
-  // O portfólio usa a identidade escura do M.A.X. Os apps de demonstração, o painel
-  // e o briefing mantêm o tema claro original, para continuarem exatamente como eram.
+  // Só a página do M.A.X. usa a identidade escura dele. O resto do site segue claro.
+  const isMax = ["/max", "/projetos/max", "/project/max"].includes(location.pathname.replace(/\/+$/, ""));
   useEffect(() => {
-    document.documentElement.classList.toggle("tema-claro", hideChrome);
-  }, [hideChrome]);
+    document.documentElement.classList.toggle("tema-max", isMax);
+  }, [isMax]);
 
   return (
     <PageTransitionProvider>
