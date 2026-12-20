@@ -82,7 +82,7 @@ const Home = () => {
               className="absolute -inset-x-6 -top-10 -bottom-12 -z-10 pointer-events-none lg:hidden bg-background/85"
               style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 38%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 38%)" }}
             />
-            <div className="mb-4 relative" style={{ minHeight: "1.1em" }} aria-live="off">
+            <div className="mb-4 lg:mb-6 relative self-stretch text-left text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-[1.05]" style={{ minHeight: "1.05em" }} aria-live="off">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={greetingIndex}
@@ -91,7 +91,7 @@ const Home = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -16 }}
                   transition={{ duration: 0.28, ease }}
-                  className="block text-5xl sm:text-6xl md:text-7xl font-semibold tracking-[-0.035em] leading-[1.05] text-foreground"
+                  className="block text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-semibold tracking-[-0.035em] leading-[1.05] text-foreground"
                 >
                   {greetings[greetingIndex]}
                 </motion.span>
