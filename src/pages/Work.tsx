@@ -10,6 +10,7 @@ import { catalog, ESPIAN_SLUG, MAX_SLUG } from "@/data/espian-project";
 import { EspianCardPreview } from "@/components/espian/EspianCardPreview";
 import { MaxCardPreview } from "@/components/max-holograma/MaxCardPreview";
 import { PhoneFrame } from "@/components/PhoneFrame";
+import { BarbeiroDemo } from "@/components/barbeiro/BarbeiroDemo";
 
 type Filter = "all" | "development" | "data" | "ai";
 
@@ -54,9 +55,13 @@ const renderCardMedia = (project: Project) => {
     }
   }
 
-  // Celular sem vídeo (e.AI Barbeiro): mesma moldura dos demais, com as capturas de tela alternando
-  if (!isDesktop && project.telas?.length) {
-    return <PhoneFrame telas={project.telas} alt={`Telas do ${project.title.split(": ")[0]}`} className="h-[85%]" />;
+  // Celular com demonstração em código (e.AI Barbeiro): mesma moldura dos demais
+  if (!isDesktop && project.demoAnimada === "barbeiro") {
+    return (
+      <PhoneFrame className="h-[85%]">
+        <BarbeiroDemo />
+      </PhoneFrame>
+    );
   }
 
   // Fallback para Imagem (se não tiver vídeo)

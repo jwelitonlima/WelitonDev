@@ -15,8 +15,6 @@ import maisonCherieMockup1 from "@/assets/maison-cherie-mockup-1.png";
 import siteAdrianVideo from "@/assets/optimized/site-adrian-video-web.mp4";
 import maisonCherieVideo from "@/assets/optimized/maison-cherie-video-web.mp4";
 import projectBarbeiro from "@/assets/eai-barbeiro.jpg";
-import barbeiroTelaAgenda from "@/assets/optimized/eai-barbeiro-tela-agenda.webp";
-import barbeiroTelaCaixa from "@/assets/optimized/eai-barbeiro-tela-caixa.webp";
 
 const projectInteraMed = mockup1;
 
@@ -46,6 +44,8 @@ export interface Project {
   videoUrl?: string;
   /** Capturas de tela em retrato, mostradas dentro da moldura de celular quando não há vídeo. */
   telas?: string[];
+  /** Demonstração animada feita em código, mostrada dentro da moldura de celular. */
+  demoAnimada?: "barbeiro";
   deviceType?: "mobile" | "desktop";
 }
 
@@ -167,10 +167,10 @@ export const allProjects: Project[] = [
     image: projectBarbeiro,
     description: "SaaS para barbeiro que está começando: ele manda um link e o cliente marca sozinho, sem baixar app nem criar conta. Agenda, clientes, fidelidade e caixa no celular. Em teste, antes do lançamento.",
     challenge: "Quem está começando na barbearia marca horário no caderno e no WhatsApp, e o telefone toca no meio do corte. O barbeiro para o serviço para responder e ainda corre o risco de marcar dois clientes na mesma hora.",
-    solution: "O barbeiro divulga um link e o cliente escolhe serviço, dia e hora livre em poucos toques. Não dá para marcar dois clientes no mesmo horário com o mesmo barbeiro. No celular, ele vê a agenda do dia, o histórico de cada cliente, o cartão de fidelidade e quanto sobrou no mês.",
+    solution: "O barbeiro divulga um link e o cliente escolhe serviço, dia e hora livre em poucos toques. Não dá para marcar dois clientes no mesmo horário com o mesmo barbeiro. No celular, ele vê a agenda do dia, o histórico de cada cliente, o cartão de fidelidade e quanto sobrou no mês. O catálogo de extras é do jeito de cada casa: bebidas e petiscos, massagem, produtos ou o que a barbearia vender.",
     technologies: [],
-    result: "Agendamento e painel prontos, em fase de teste antes do lançamento. As telas mostram uma barbearia de exemplo.",
-    telas: [barbeiroTelaAgenda, barbeiroTelaCaixa],
+    result: "Agendamento e painel prontos, em fase de teste antes do lançamento. A demonstração usa uma barbearia de exemplo, com nomes e valores fictícios.",
+    demoAnimada: "barbeiro",
     deviceType: "mobile",
   },
 ];

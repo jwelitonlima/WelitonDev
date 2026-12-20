@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 interface PhoneFrameProps {
   /** Vídeo da tela. Se faltar, use `telas`. */
   videoUrl?: string;
   /** Capturas de tela (retrato). Com mais de uma, alternam sozinhas com transição suave. */
   telas?: string[];
+  /** Tela feita em código (demonstração animada). Tem prioridade sobre vídeo e capturas. */
+  children?: ReactNode;
   /** Texto alternativo das capturas (acessibilidade). */
   alt?: string;
   isDetail?: boolean;
@@ -26,6 +28,7 @@ export const PhoneFrame = ({
   isDetail = false,
   showIsland = true,
   className = "",
+  children,
 }: PhoneFrameProps) => {
   const [telaAtual, setTelaAtual] = useState(0);
 
@@ -60,7 +63,9 @@ export const PhoneFrame = ({
           className="relative w-full h-full bg-black overflow-hidden"
           style={{ borderRadius: "13.3% / 5.9%" }}
         >
-          {videoUrl ? (
+          {children ? (
+            children
+          ) : videoUrl ? (
             <video
               src={videoUrl}
               autoPlay

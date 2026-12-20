@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import TransitionLink from "@/components/TransitionLink";
 import { PhoneFrame } from "@/components/PhoneFrame";
+import { BarbeiroDemo } from "@/components/barbeiro/BarbeiroDemo";
 import { Project } from "@/data/projects";
 
 interface ProjectCardProps {
@@ -38,8 +39,12 @@ const CardMedia = ({ project }: { project: Project }) => {
     return <PhoneFrame videoUrl={project.videoUrl} className="h-[92%]" />;
   }
 
-  if (project.deviceType === "mobile" && project.telas?.length) {
-    return <PhoneFrame telas={project.telas} alt={`Telas do ${project.title.split(": ")[0]}`} className="h-[92%]" />;
+  if (project.deviceType === "mobile" && project.demoAnimada === "barbeiro") {
+    return (
+      <PhoneFrame className="h-[92%]">
+        <BarbeiroDemo />
+      </PhoneFrame>
+    );
   }
 
   return (
