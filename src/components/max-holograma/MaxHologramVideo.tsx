@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import type { FontesMax } from "./assets";
 
 interface Props {
-  /** .mp4 "alfa empilhado": metade de cima é a cor, metade de baixo é a máscara de transparência. */
-  src: string;
-  /** Versão leve (menor resolução) usada em celular/tela estreita. Se ausente, usa `src`. */
-  srcMobile?: string;
-  /** PNG com transparência de verdade (1º frame), pra navegador sem WebGL e pra "prefers-reduced-motion". */
-  poster: string;
-  /** Avisa o tempo atual do vídeo (segundos), pra sincronizar legenda/saudação com a fala. */
+  /** Arquivos do vídeo "alfa empilhado" (metade de cima = cor, de baixo = máscara) e do poster. */
+  fontes: FontesMax;
+  /** Tempo atual do vídeo (segundos), a cada quadro novo, pra sincronizar saudação/legenda. */
   onTime?: (segundos: number) => void;
   className?: string;
 }
@@ -20,49 +17,52 @@ void main() {
   gl_Position = vec4(aPos, 0.0, 1.0);
 }`;
 
-// Metade de cima do vídeo = cor; metade de baixo = alfa (só o canal R importa).
+// Metade de cima = cor; metade de baixo = alfa (canal R). O anel do chão e o arco já foram
+// removidos do próprio vídeo (build-hero.py), então aqui só se separa cor/transparência.
+// O smoothstep zera o "preto elevado" do decoder (16/255) pra nunca sobrar uma caixa translúcida.
 const FRAGMENT = `
 precision mediump float;
 varying vec2 vUv;
 uniform sampler2D uTex;
+uniform float uMeio; // meio texel na vertical: impede o filtro LINEAR de misturar cor com máscara na emenda
 void main() {
-  vec3 cor = texture2D(uTex, vec2(vUv.x, vUv.y * 0.5)).rgb;
-  float a = texture2D(uTex, vec2(vUv.x, vUv.y * 0.5 + 0.5)).r;
-  // some o pé do vídeo (anel/faixa de luz no chão e corte do tronco) com um degradê suave
-  a *= 1.0 - smoothstep(0.74, 0.86, vUv.y);
+  float y = clamp(vUv.y * 0.5, uMeio, 0.5 - uMeio);
+  vec3 cor = texture2D(uTex, vec2(vUv.x, y)).rgb;
+  float a = texture2D(uTex, vec2(vUv.x, y + 0.5)).r;
+  a = smoothstep(0.07, 0.97, a);
   gl_FragColor = vec4(cor * a, a); // premultiplicado
 }`;
 
+const mobile = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
 /**
- * Holograma do M.A.X. em VÍDEO real (gerado por IA), com fundo removido.
- * O vídeo fonte vem no formato "alfa empilhado" (recorta.py); este
- * componente lê o vídeo como textura WebGL e separa cor/máscara em tempo
- * real, pra ele flutuar sem fundo igual ao holograma por foto.
+ * Holograma do M.A.X. em vídeo real, sem fundo (alfa via WebGL; funciona em Safari iOS e Chrome Android,
+ * que não têm WebM com alfa em comum). Vivo desde o 1º quadro: o poster é o 1º quadro real do vídeo
+ * (mesmos pixels), o vídeo toca sozinho (mudo, playsinline, em loop) e o canvas assume sem "pulo".
  */
-export function MaxHologramVideo({ src, srcMobile, poster, onTime, className = "" }: Props) {
-  // escolhe a fonte uma vez: celular/tela estreita ganha o arquivo leve
-  const [fonte] = useState(() => {
-    if (typeof window === "undefined") return src;
-    return srcMobile && window.matchMedia("(max-width: 767px)").matches ? srcMobile : src;
-  });
+export function MaxHologramVideo({ fontes, onTime, className = "" }: Props) {
+  const [ehMobile] = useState(mobile);
+  const src = ehMobile ? fontes.video.m : fontes.video.d;
   const [pronto, setPronto] = useState(false);
+  const [semWebGL, setSemWebGL] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [semWebGL, setSemWebGL] = useState(false);
+  const onTimeRef = useRef(onTime);
+  onTimeRef.current = onTime;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const video = videoRef.current;
     if (!canvas || !video) return;
-    const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+    const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) {
       setSemWebGL(true);
       return;
     }
 
-    const compilar = (tipo: number, fonte: string) => {
+    const compilar = (tipo: number, codigo: string) => {
       const sh = gl.createShader(tipo)!;
-      gl.shaderSource(sh, fonte);
+      gl.shaderSource(sh, codigo);
       gl.compileShader(sh);
       if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) ?? "erro no shader");
       return sh;
@@ -87,8 +87,9 @@ export function MaxHologramVideo({ src, srcMobile, poster, onTime, className = "
     const aPos = gl.getAttribLocation(programa, "aPos");
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-    const uTex = gl.getUniformLocation(programa, "uTex");
-
+    gl.uniform1i(gl.getUniformLocation(programa, "uTex"), 0);
+    const uMeio = gl.getUniformLocation(programa, "uMeio");
+    gl.uniform1f(uMeio, 0.25 / 360);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
@@ -103,61 +104,90 @@ export function MaxHologramVideo({ src, srcMobile, poster, onTime, className = "
     const redimensionar = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const r = canvas.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.round(r.width * dpr));
-      canvas.height = Math.max(1, Math.round(r.height * dpr));
+      // não precisa mais pixels do que o vídeo tem (metade de cima = cor)
+      const larguraMax = video.videoWidth || (ehMobile ? 480 : 720);
+      const k = Math.min(1, larguraMax / Math.max(1, r.width * dpr));
+      canvas.width = Math.max(1, Math.round(r.width * dpr * k));
+      canvas.height = Math.max(1, Math.round(r.height * dpr * k));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     redimensionar();
-    const observador = new ResizeObserver(redimensionar);
+    const observador = new ResizeObserver(() => {
+      redimensionar();
+      if (video.readyState >= 2) desenhar();
+    });
     observador.observe(canvas);
 
     const conexao = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    // reduzir movimento ou economia de dados: fica só no poster, sem baixar/animar o vídeo
-    const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!conexao?.saveData;
-    let raf = 0;
-    let desenhouUltimo = false;
+    // O vídeo (curto, mudo, em loop) toca MESMO com prefers-reduced-motion: só o parallax/pulso/idle do Hero
+    // (MaxHologramaHero) ficam desligados nesse modo. Aqui só a economia de dados (saveData) segura o vídeo.
+    const reduzido = !!conexao?.saveData;
+
+    function desenhar() {
+      if (video!.videoHeight) gl!.uniform1f(uMeio, 0.5 / video!.videoHeight);
+      gl!.bindTexture(gl!.TEXTURE_2D, textura);
+      gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, video!);
+      gl!.clear(gl!.COLOR_BUFFER_BIT);
+      gl!.drawArrays(gl!.TRIANGLE_STRIP, 0, 4);
+      setPronto(true);
+    }
+
+    // Laço rAF: redesenha só quando video.currentTime mudou. (requestVideoFrameCallback não é confiável com o
+    // <video> em opacity 0; o rAF independe disso.)
+    let id = 0;
+    let parado = false;
+    let ultimo = -1;
+    const laco = () => {
+      if (parado) return;
+      if (video.readyState >= 2 && video.currentTime !== ultimo) {
+        ultimo = video.currentTime;
+        desenhar();
+        onTimeRef.current?.(ultimo);
+      }
+      id = requestAnimationFrame(laco);
+    };
+    id = requestAnimationFrame(laco);
+
+    const aoCarregar = () => desenhar(); // 1º quadro (mesmo parado, em reduced-motion)
+    video.addEventListener("loadeddata", aoCarregar);
 
     let visivel = true;
+    const tocar = () => {
+      if (reduzido || !visivel || document.hidden) return;
+      video.play().catch(() => esperarGesto());
+    };
+    // autoplay barrado (economia de bateria do iOS etc.): toca no primeiro toque/rolagem
+    let esperando = false;
+    const gestos = ["pointerdown", "touchstart", "keydown", "scroll"] as const;
+    const aoGesto = () => {
+      gestos.forEach((g) => window.removeEventListener(g, aoGesto));
+      esperando = false;
+      tocar();
+    };
+    function esperarGesto() {
+      if (esperando) return;
+      esperando = true;
+      gestos.forEach((g) => window.addEventListener(g, aoGesto, { passive: true }));
+    }
+
     const io = new IntersectionObserver(([e]) => {
       visivel = e.isIntersecting;
       if (!visivel) video.pause();
-      else if (!movimentoReduzido && !document.hidden) video.play().catch(() => {});
+      else tocar();
     });
     io.observe(canvas);
-    const aoMudarAba = () => {
-      if (document.hidden) video.pause();
-      else if (visivel && !movimentoReduzido) video.play().catch(() => {});
-    };
+    const aoMudarAba = () => (document.hidden ? video.pause() : tocar());
     document.addEventListener("visibilitychange", aoMudarAba);
 
-    const desenhar = () => {
-      gl.bindTexture(gl.TEXTURE_2D, textura);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1i(uTex, 0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      setPronto(true);
-    };
-
-    const quadro = () => {
-      raf = requestAnimationFrame(quadro);
-      if (video.readyState < 2 || !visivel) return; // HAVE_CURRENT_DATA
-      if (movimentoReduzido) {
-        // Sem animação: desenha só o 1º frame carregado e para.
-        if (!desenhouUltimo) { desenhar(); desenhouUltimo = true; }
-        return;
-      }
-      desenhar();
-      onTime?.(video.currentTime);
-    };
-    raf = requestAnimationFrame(quadro);
-
     video.muted = true;
-    if (movimentoReduzido) video.load();
-    else video.play().catch(() => {}); // autoplay pode falhar em alguns navegadores; fica no poster
+    if (reduzido) video.load();
+    else tocar();
 
     return () => {
-      cancelAnimationFrame(raf);
+      parado = true;
+      cancelAnimationFrame(id);
+      video.removeEventListener("loadeddata", aoCarregar);
+      gestos.forEach((g) => window.removeEventListener(g, aoGesto));
       io.disconnect();
       document.removeEventListener("visibilitychange", aoMudarAba);
       observador.disconnect();
@@ -165,21 +195,25 @@ export function MaxHologramVideo({ src, srcMobile, poster, onTime, className = "
       gl.deleteBuffer(buffer);
       gl.deleteProgram(programa);
     };
-  }, [fonte, onTime]);
+  }, [src, ehMobile]);
 
   return (
     <div className={className || "relative"}>
-      {/* vídeo real fica fora da tela: só serve de textura pro canvas */}
-      <video ref={videoRef} src={fonte} muted loop playsInline autoPlay preload="auto" style={{ position: "absolute", width: 1, height: 1, left: -9999, top: -9999 }} aria-hidden="true" />
-      {/* poster transparente aparece já no 1º paint e some quando o 1º quadro do vídeo está desenhado */}
-      {!semWebGL && (
-        <img src={poster} alt="" aria-hidden="true" decoding="async" className={`absolute inset-0 w-full h-full object-fill pointer-events-none transition-opacity duration-300 ${pronto ? "opacity-0" : "opacity-100"}`} />
-      )}
-      {semWebGL ? (
-        <img src={poster} alt="M.A.X." className="absolute inset-0 w-full h-full object-contain" />
-      ) : (
-        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="M.A.X." />
-      )}
+      {/* o vídeo só serve de textura: transparente, mas dentro da tela (iOS não decodifica vídeo fora dela) */}
+      <video ref={videoRef} src={src} muted loop playsInline autoPlay preload="auto" tabIndex={-1} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, pointerEvents: "none" }} />
+      {/* poster = 1º quadro REAL do vídeo (WebP com transparência): aparece no 1º paint; some quando o canvas desenha */}
+      <picture>
+        <source media="(max-width: 767px)" srcSet={fontes.poster.m} />
+        <img
+          src={fontes.poster.d}
+          alt={semWebGL ? "M.A.X." : ""}
+          aria-hidden={semWebGL ? undefined : true}
+          fetchPriority="high"
+          decoding="async"
+          className={`absolute inset-0 w-full h-full object-contain pointer-events-none ${pronto && !semWebGL ? "opacity-0" : "opacity-100"}`}
+        />
+      </picture>
+      {!semWebGL && <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" role="img" aria-label="M.A.X., assistente virtual em holograma" />}
     </div>
   );
 }

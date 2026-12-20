@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import TransitionLink from "@/components/TransitionLink";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown } from "lucide-react";
 import { MaxHologramaHero } from "@/components/max-holograma/MaxHologramaHero";
+import { MAX_HERO } from "@/components/max-holograma/assets";
 import WavyDivider from "@/components/WavyDivider";
 import Footer from "@/components/Footer";
 import { inCategory } from "@/data/projects";
@@ -14,9 +14,11 @@ import { ViewToggle, ProjectList, type ViewMode } from "@/components/ProjectView
 type Filter = "all" | "development" | "data" | "ai";
 
 const greetings = ["Hello", "Hola", "Bonjour", "Olá", "やあ"];
-// o vídeo do Hero tem 8s e fala as 5 saudações em sequência, uma a cada 1.6s;
-// o texto acompanha o tempo real do vídeo (não um timer separado).
-const SEGUNDOS_POR_SAUDACAO = 1.6;
+// o vídeo do Hero tem 7,5 s (180 quadros a 24 fps) e passa as 5 saudações em sequência, 1,5 s cada;
+// o texto acompanha o tempo real do vídeo. Se o vídeo não reportar tempo (autoplay barrado, saveData,
+// sem WebGL), um relógio de reserva com o mesmo ritmo mantém a troca.
+const SEGUNDOS_POR_SAUDACAO = 1.5;
+const SEGUNDOS_DO_LOOP = SEGUNDOS_POR_SAUDACAO * greetings.length;
 const ease = [0.16, 1, 0.3, 1] as const;
 
 const Home = () => {
@@ -30,47 +32,65 @@ const Home = () => {
   const dataCount = catalog.filter((p) => inCategory(p, "data")).length;
   const aiCount = catalog.filter((p) => inCategory(p, "ai")).length;
 
-  // chamado a cada frame do vídeo do Hero: troca o texto de saudação de acordo
-  // com o instante real da fala, não um timer solto.
-  const aoAvancarVideoHero = (segundos: number) => {
-    const i = Math.min(greetings.length - 1, Math.floor(segundos / SEGUNDOS_POR_SAUDACAO));
+  // chamado a cada quadro novo do vídeo do Hero: o texto segue o instante real da fala.
+  const ultimoTempoVideo = useRef(performance.now()); // o vídeo leva ~1 s pra começar: conta desde a montagem
+  const aoAvancarVideoHero = useCallback((segundos: number) => {
+    ultimoTempoVideo.current = performance.now();
+    const i = Math.min(greetings.length - 1, Math.floor((segundos % SEGUNDOS_DO_LOOP) / SEGUNDOS_POR_SAUDACAO));
     setGreetingIndex((atual) => (atual === i ? atual : i));
-  };
+  }, []);
+
+  // relógio de reserva: só age quando o vídeo está mudo (sem tempo novo há > 2,5 s: autoplay barrado, saveData, sem WebGL)
+  useEffect(() => {
+    const inicio = performance.now();
+    const t = window.setInterval(() => {
+      const agora = performance.now();
+      if (agora - ultimoTempoVideo.current < 2500) return;
+      const s = ((agora - inicio) / 1000) % SEGUNDOS_DO_LOOP;
+      const i = Math.floor(s / SEGUNDOS_POR_SAUDACAO);
+      setGreetingIndex((atual) => (atual === i ? atual : i));
+    }, 200);
+    return () => window.clearInterval(t);
+  }, []);
 
   return (
     <main>
-      {/* Hero */}
-      <section className="min-h-[100svh] relative flex flex-col justify-end lg:justify-center section-light overflow-hidden">
-        {/* Mobile: holograma do M.A.X. flutuando (sem moldura), no topo */}
-        <div className="absolute inset-0 lg:hidden pointer-events-none">
-          <div className="absolute inset-x-0 top-0 flex justify-center pt-[72px]">
-            <MaxHologramaHero className="w-[90%] max-w-md aspect-[5/4]" videoSrc="/max/hero.mp4" videoSrcMobile="/max/hero-mobile.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/90 to-transparent" style={{ backgroundSize: '100% 70%', backgroundPosition: 'bottom', backgroundRepeat: 'no-repeat' }} />
-        </div>
-
-        <div className="container-wide w-full grid lg:grid-cols-2 gap-8 lg:gap-12 items-end lg:items-center relative z-10 pt-24 pb-12 lg:pb-16">
+      {/* Hero: uma coluna centralizada (M.A.X. no topo, saudação logo abaixo, sem sobrepor o tronco) */}
+      <section className="min-h-[100svh] relative flex flex-col items-center justify-center section-light overflow-hidden">
+        <div className="container-wide w-full relative z-10 pt-[76px] pb-14 lg:pt-20 lg:pb-12 flex flex-col items-center text-center">
+          {/* Holograma do M.A.X. flutuando, sem moldura nem fundo quadrado */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.1, ease }}
+            className="relative w-[min(92vw,22rem)] sm:w-[26rem] lg:w-[28rem] xl:w-[30rem] shrink-0"
           >
-            <div className="mb-4 lg:mb-6 relative" style={{ minHeight: '1.2em' }}>
+            <MaxHologramaHero className="aspect-[5/4] w-full" fontes={MAX_HERO} onVideoTime={aoAvancarVideoHero} />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease }}
+            className="flex flex-col items-center mt-4 sm:mt-5 lg:mt-1"
+          >
+            <div className="mb-4 relative" style={{ minHeight: "1.1em" }} aria-live="off">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={greetingIndex}
+                  data-testid="saudacao"
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -16 }}
-                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                  className="block text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-semibold tracking-[-0.035em] leading-[1.05] text-foreground"
+                  transition={{ duration: 0.28, ease }}
+                  className="block text-5xl sm:text-6xl md:text-7xl font-semibold tracking-[-0.035em] leading-[1.05] text-foreground"
                 >
                   {greetings[greetingIndex]}
                 </motion.span>
               </AnimatePresence>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-6">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-5">
               <span className="px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs sm:text-sm font-semibold tracking-wide">
                 AI Builder
               </span>
@@ -82,35 +102,17 @@ const Home = () => {
               </span>
             </div>
 
-            <p className="text-base sm:text-lg text-muted-foreground max-w-md mb-8 lg:mb-10 leading-relaxed">
+            <p className="text-base sm:text-lg text-muted-foreground max-w-md mb-6 leading-relaxed">
               Automatizo tarefas que consomem o tempo do seu time, como triagem, atendimento e relatório, com agentes de IA, sites e painéis.</p>
 
             <TransitionLink
               to="/sobre"
-              className="btn-primary-circle w-28 h-28 sm:w-32 sm:h-32 lg:w-36 lg:h-36 text-xs sm:text-sm font-semibold"
+              className="btn-primary-circle w-24 h-24 sm:w-28 sm:h-28 text-xs sm:text-sm font-semibold"
             >
               Sobre mim
             </TransitionLink>
           </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, filter: "blur(10px)" }}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative hidden lg:block"
-          >
-            {/* Holograma do M.A.X. flutuando, sem moldura nem fundo quadrado */}
-            <MaxHologramaHero className="aspect-[5/4] w-full max-w-2xl mx-auto" videoSrc="/max/hero.mp4" videoSrcMobile="/max/hero-mobile.mp4" videoPoster="/max/hero-poster.png" onVideoTime={aoAvancarVideoHero} />
-          </motion.div>
         </div>
-
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-          className="absolute bottom-6 lg:bottom-10 left-1/2 -translate-x-1/2 z-10"
-        >
-          <ArrowDown className="w-5 h-5 text-muted-foreground" />
-        </motion.div>
       </section>
 
       <section className="section-light py-16 sm:py-20 md:py-28">

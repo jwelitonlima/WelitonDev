@@ -63,7 +63,7 @@ export function MaxAura({ state, amplitude, intensity }: MaxAuraProps) {
 
     let largura = 0;
     let altura = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = 1; // névoa difusa não precisa de retina: metade do custo
 
     const redimensionar = () => {
       const rect = canvas.getBoundingClientRect();
@@ -125,9 +125,11 @@ export function MaxAura({ state, amplitude, intensity }: MaxAuraProps) {
       ctx.globalCompositeOperation = "lighter";
       for (const blob of blobs) {
         const fase = 0.5 + 0.5 * Math.sin(t * 0.5 + blob.fase);
-        const raio = raioBase * blob.escala * escalaGeral * (0.9 + fase * 0.25);
         const bx = cx + blob.dx * raioBase * (1 + fase * 0.3);
         const by = cy + blob.dy * raioBase;
+        // o brilho termina (alfa 0) antes da borda do canvas: sem corte duro / "caixa" retangular
+        const raio = Math.min(raioBase * blob.escala * escalaGeral * (0.9 + fase * 0.25), bx, largura - bx, by, altura - by);
+        if (raio <= 1) continue;
         const grad = ctx.createRadialGradient(bx, by, 0, bx, by, raio);
         grad.addColorStop(0, `rgba(${blob.cor}, ${opacidadeGeral * 0.5})`);
         grad.addColorStop(0.5, `rgba(${blob.cor}, ${opacidadeGeral * 0.18})`);
@@ -156,9 +158,18 @@ export function MaxAura({ state, amplitude, intensity }: MaxAuraProps) {
       rafRef.current = requestAnimationFrame(desenhar);
     };
 
-    rafRef.current = requestAnimationFrame(desenhar);
+    // pausa fora da tela / aba escondida
+    let visivel = true;
+    const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; });
+    io.observe(canvas);
+    const desenharSeVisivel = (tMs: number) => {
+      if (!visivel || document.hidden) { rafRef.current = requestAnimationFrame(desenharSeVisivel); return; }
+      desenhar(tMs);
+    };
+    rafRef.current = requestAnimationFrame(desenharSeVisivel);
     return () => {
       window.removeEventListener("resize", redimensionar);
+      io.disconnect();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);

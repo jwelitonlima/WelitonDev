@@ -222,7 +222,15 @@ html {
   }
 }
 
+@keyframes max-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
 @layer utilities {
+  /* M.A.X. "respirando" parado: sobe e desce devagar */
+  .max-idle { animation: max-idle 5.5s ease-in-out infinite; }
+
   .text-balance {
     text-wrap: balance;
   }

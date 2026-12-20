@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { MaxHologram, type MaoViva } from "./MaxHologram";
 import { MaxHologramVideo } from "./MaxHologramVideo";
+import { MAX_TRABALHANDO } from "./assets";
 import { MaxAura } from "./MaxAura";
 import { analyzeFreightsWithAgent, type AgentActionLog } from "@/services/agentService";
 import { mockFreights } from "@/data/freightData";
@@ -410,7 +411,7 @@ export function CenaMaxTrabalhando({ poses, className = "", tempoFixo }: Props) 
           <div style={{ position: "absolute", left: L.hero.l, top: L.hero.t, width: L.hero.w, height: L.hero.h, transform: "perspective(1100px) rotateY(-14deg)", WebkitMaskImage: FUNDO_MAX, maskImage: FUNDO_MAX }}>
             <div style={camada(true)}>
               <MaxAura state="idle" amplitude={0} intensity={1} />
-              <MaxHologramVideo src="/max/trabalhando.mp4" poster="/max/trabalhando-poster.png" className="absolute inset-0" />
+              <MaxHologramVideo fontes={MAX_TRABALHANDO} className="absolute inset-0" />
             </div>
           </div>
         </div>
