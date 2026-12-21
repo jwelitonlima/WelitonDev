@@ -24,6 +24,7 @@ export default function Preloader() {
   const fundo = useRef<HTMLDivElement>(null);
   const marca = useRef<HTMLDivElement>(null);
   const de = useRef<HTMLSpanElement>(null);
+  const deMiolo = useRef<HTMLSpanElement>(null);
   const v = useRef<HTMLSpanElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
   const barra = useRef<HTMLDivElement>(null);
@@ -46,9 +47,9 @@ export default function Preloader() {
     } catch {
       /* armazenamento indisponível: segue sem marcar */
     }
-    const elMarca = marca.current, elDe = de.current, elV = v.current, elCursor = cursor.current;
+    const elMarca = marca.current, elDe = de.current, elDeMiolo = deMiolo.current, elV = v.current, elCursor = cursor.current;
     const elFundo = fundo.current, elBarra = barra.current, elProgresso = progresso.current;
-    if (!elMarca || !elDe || !elV || !elCursor || !elFundo || !elBarra || !elProgresso) {
+    if (!elMarca || !elDe || !elDeMiolo || !elV || !elCursor || !elFundo || !elBarra || !elProgresso) {
       setAtivo(false);
       return;
     }
@@ -86,6 +87,9 @@ export default function Preloader() {
 
       elDe.style.width = `${larguraDe * (1 - p)}px`;
       elDe.style.opacity = String(1 - Math.min(1, p * 2.6)); // fade mais rápido: evita o "De" fantasma atrás do "v" girando
+      // encolhe o "De" por inteiro (scaleX), não só a caixa: a largura sozinha com overflow
+      // oculto fatiava a letra "e" ao meio enquanto ainda estava visível (o "corte" relatado)
+      elDeMiolo.style.transform = `scaleX(${Math.max(0.0001, 1 - p)})`;
       elV.style.transform = `rotate(${-90 * p}deg)`;
       elV.style.margin = `0 ${0.12 * p}em 0 ${0.2 * p}em`;
       const noPrompt = t > 2000 && t < 3500;
@@ -140,7 +144,9 @@ export default function Preloader() {
       >
         Weliton{" "}
         <span className="font-bold">
-          <span ref={de} style={encolhe}>De</span>
+          <span ref={de} style={encolhe}>
+            <span ref={deMiolo} style={{ display: "inline-block", transformOrigin: "0 50%" }}>De</span>
+          </span>
           <span ref={v} style={{ display: "inline-block", transformOrigin: "50% 66%" }}>v</span>
           <span ref={cursor} style={{ ...encolhe, transform: "translateY(0.1em)" }}>_</span>
         </span>

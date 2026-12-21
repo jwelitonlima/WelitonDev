@@ -84,7 +84,7 @@ const Home = () => {
               className="absolute -inset-x-6 -top-10 -bottom-12 -z-10 pointer-events-none lg:hidden bg-background/85"
               style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 38%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 38%)" }}
             />
-            <div className="mb-4 lg:mb-6 relative self-stretch text-left text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-[1.05]" style={{ minHeight: "1.05em" }} aria-live="off">
+            <div className="mb-4 lg:mb-6 relative self-stretch text-center lg:text-left text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-[1.05]" style={{ minHeight: "1.05em" }} aria-live="off">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={greetingIndex}
