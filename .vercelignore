@@ -1,0 +1,45 @@
+# O Vercel CLI (vercel / vercel --force) nao usa o .gitignore, só este arquivo.
+# Mesma lista de exclusões do .gitignore, pra não subir nada indevido no upload local.
+
+# Dependências (a Vercel reinstala no build dela)
+node_modules
+.pnp
+.pnp.js
+
+# Build de produção local (a Vercel gera o seu próprio)
+dist
+dist-ssr
+*.local
+
+# Variáveis de ambiente (NUNCA subir isso!)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor
+.vscode
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Documentos internos (não publicar)
+HANDOFF.md
+handoff.md
+docs-internos/
+
+*.exe
+
+# Backups locais (nunca subir, é o que estava travando o vercel --force)
+*.tar.gz
