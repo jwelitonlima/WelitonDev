@@ -82,14 +82,20 @@ export default function Preloader() {
       // 3) underline do prompt piscando (2000–3500)   4) a seta volta a ser "v" (3500–4200)
       // 5) a marca voa para o cabeçalho e o site aparece (4900–5800)
       const entra = suave(trecho(t, 0, 600));
-      const p = vaiVolta(trecho(t, 1300, 2000)) * (1 - vaiVolta(trecho(t, 3500, 4200))); // 0 = "Dev", 1 = prompt
+      const p = vaiVolta(trecho(t, 1300, 2000)) * (1 - vaiVolta(trecho(t, 3500, 4200))); // 0 = "Dev", 1 = prompt, controla o giro do v
+      // q: tempo próprio do "De" sumir/reaparecer, mais rápido e separado do tempo do v girar.
+      // Antes os dois usavam o mesmo "p": num print parado no meio, dava pra pegar o "De" ainda
+      // meio visível (opacidade parcial, largura parcial) ao lado do "v" já meio girado, parecendo
+      // cortado/dobrado. Com "q" o "De" já sumiu de vez (opacidade e largura zero) bem antes do
+      // giro do v ficar perceptível, e só reaparece quando o v já voltou quase todo a ser "v".
+      const q = vaiVolta(trecho(t, 1300, 1550)) * (1 - vaiVolta(trecho(t, 3950, 4200)));
       const fecha = suave(trecho(t, 4900, 5800));
 
-      elDe.style.width = `${larguraDe * (1 - p)}px`;
-      elDe.style.opacity = String(1 - Math.min(1, p * 2.6)); // fade mais rápido: evita o "De" fantasma atrás do "v" girando
+      elDe.style.width = `${larguraDe * (1 - q)}px`;
+      elDe.style.opacity = String(1 - Math.min(1, q * 2.6));
       // encolhe o "De" por inteiro (scaleX), não só a caixa: a largura sozinha com overflow
       // oculto fatiava a letra "e" ao meio enquanto ainda estava visível (o "corte" relatado)
-      elDeMiolo.style.transform = `scaleX(${Math.max(0.0001, 1 - p)})`;
+      elDeMiolo.style.transform = `scaleX(${Math.max(0.0001, 1 - q)})`;
       elV.style.transform = `rotate(${-90 * p}deg)`;
       elV.style.margin = `0 ${0.12 * p}em 0 ${0.2 * p}em`;
       const noPrompt = t > 2000 && t < 3500;
