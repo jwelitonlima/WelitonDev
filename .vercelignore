@@ -43,3 +43,6 @@ docs-internos/
 
 # Backups locais (nunca subir, é o que estava travando o vercel --force)
 *.tar.gz
+
+# Pasta temporária de QA (testes, nao faz parte do projeto)
+.tmp-qa
