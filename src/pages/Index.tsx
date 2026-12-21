@@ -76,7 +76,7 @@ const Home = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease }}
-            className="relative z-10 lg:col-start-1 lg:row-start-1 flex flex-col items-center text-center lg:items-start lg:text-left"
+            className="relative z-10 lg:col-start-1 lg:row-start-1 flex flex-col items-start text-left"
           >
             {/* mobile: névoa suave do fundo sob o texto (sem caixa nem faixa: some em cima e nas laterais), garante leitura sobre o tronco */}
             <div
@@ -84,7 +84,7 @@ const Home = () => {
               className="absolute -inset-x-6 -top-10 -bottom-12 -z-10 pointer-events-none lg:hidden bg-background/85"
               style={{ WebkitMaskImage: "linear-gradient(to bottom, transparent 0, #000 38%)", maskImage: "linear-gradient(to bottom, transparent 0, #000 38%)" }}
             />
-            <div className="mb-4 lg:mb-6 relative self-stretch text-center lg:text-left text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-[1.05]" style={{ minHeight: "1.05em" }} aria-live="off">
+            <div className="mb-4 lg:mb-6 relative self-stretch text-left text-4xl sm:text-5xl md:text-7xl lg:text-8xl leading-[1.05]" style={{ minHeight: "1.05em" }} aria-live="off">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={greetingIndex}
@@ -100,7 +100,7 @@ const Home = () => {
               </AnimatePresence>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 mb-5">
+            <div className="flex flex-wrap items-center justify-start gap-2 sm:gap-3 mb-5">
               <span className="px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs sm:text-sm font-semibold tracking-wide">
                 AI Builder
               </span>
