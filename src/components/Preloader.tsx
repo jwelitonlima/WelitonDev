@@ -85,7 +85,7 @@ export default function Preloader() {
       const fecha = suave(trecho(t, 4900, 5800));
 
       elDe.style.width = `${larguraDe * (1 - p)}px`;
-      elDe.style.opacity = String(1 - Math.min(1, p * 1.6));
+      elDe.style.opacity = String(1 - Math.min(1, p * 2.6)); // fade mais rápido: evita o "De" fantasma atrás do "v" girando
       elV.style.transform = `rotate(${-90 * p}deg)`;
       elV.style.margin = `0 ${0.12 * p}em 0 ${0.2 * p}em`;
       const noPrompt = t > 2000 && t < 3500;
@@ -142,7 +142,7 @@ export default function Preloader() {
         <span className="font-bold">
           <span ref={de} style={encolhe}>De</span>
           <span ref={v} style={{ display: "inline-block", transformOrigin: "50% 66%" }}>v</span>
-          <span ref={cursor} style={encolhe}>_</span>
+          <span ref={cursor} style={{ ...encolhe, transform: "translateY(0.1em)" }}>_</span>
         </span>
       </div>
     </div>
